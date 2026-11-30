@@ -16,6 +16,7 @@ Minimal lab: a Python helper that sends a prompt to Grok via LangChain `ChatXAI`
   translate_review.py  # zero-shot translation of an English monitor review (FR, ES, JA)
   tone_rewrite.py  # zero-shot rewrite of a cold support notice (positive, user-centric)
   simplify_specs.py  # zero-shot rewrite of technical laptop specs for non-technical users
+  multi_step_rewrite.py  # multi-step: proofread, then formal-friendly tone
   pyproject.toml
   .env.example
 ```
@@ -27,6 +28,8 @@ The three `*_shot.py` scripts classify the same mixed product review. Run them i
 `tone_rewrite.py` is a zero-shot tone rewrite: it turns a blunt refund-denial notice into a positive, user-centric message while keeping the same facts.
 
 `simplify_specs.py` is a zero-shot plain-language rewrite: it turns a dense technical laptop description into wording non-technical users can understand.
+
+`multi_step_rewrite.py` is a multi-step rewrite: Step 1 proofreads a messy shipment note without changing its structure; Step 2 changes the tone to formal and friendly.
 
 `self_consistency.py` complements `ages_cot.py`: it asks the same chain-of-thought question several times at a higher temperature and keeps the majority final answer.
 
@@ -77,6 +80,7 @@ uv run python few_shot.py
 uv run python translate_review.py
 uv run python tone_rewrite.py
 uv run python simplify_specs.py
+uv run python multi_step_rewrite.py
 ```
 
 `client.get_response(prompt, temperature=0)` usa LangChain `ChatXAI` y lo reutilizan los scripts del lab. El parámetro `temperature` es opcional y no cambia el comportamiento de los demás scripts.
@@ -88,6 +92,8 @@ Los scripts `zero_shot.py`, `one_shot.py` y `few_shot.py` clasifican la misma re
 `tone_rewrite.py` es un ejemplo zero-shot de cambio de tono: reescribe un aviso frío de rechazo de reembolso para que sea positivo y centrado en el usuario, sin cambiar los hechos.
 
 `simplify_specs.py` es un ejemplo zero-shot de lenguaje sencillo: reescribe una descripción técnica densa de una laptop para usuarios no técnicos.
+
+`multi_step_rewrite.py` es un ejemplo multi-paso: Step 1 corrige un borrador informal sin cambiar su estructura; Step 2 cambia el tono a formal y amable.
 
 `self_consistency.py` complementa `ages_cot.py`: hace la misma pregunta de razonamiento varias veces con temperatura más alta, extrae cada `RESPUESTA FINAL` y se queda con la que más se repite. El problema es un caracol en un pozo (sube de día y resbala de noche); un error común es dividir la profundidad entre el avance neto y olvidar que el último día ya no resbala.
 
@@ -151,6 +157,7 @@ uv run python few_shot.py
 uv run python translate_review.py
 uv run python tone_rewrite.py
 uv run python simplify_specs.py
+uv run python multi_step_rewrite.py
 ```
 
 `client.get_response(prompt, temperature=0)` calls LangChain `ChatXAI` and is shared by the lab scripts. The `temperature` parameter is optional and leaves the other scripts unchanged.
@@ -162,6 +169,8 @@ uv run python simplify_specs.py
 `tone_rewrite.py` is a zero-shot tone rewrite: it turns a blunt refund-denial notice into a positive, user-centric message while keeping the same facts.
 
 `simplify_specs.py` is a zero-shot plain-language rewrite: it turns a dense technical laptop description into wording non-technical users can understand.
+
+`multi_step_rewrite.py` is a multi-step rewrite: Step 1 proofreads a messy shipment note without changing its structure; Step 2 changes the tone to formal and friendly.
 
 `self_consistency.py` complements `ages_cot.py`: it asks the same reasoning question several times at a higher temperature, extracts each `RESPUESTA FINAL`, and keeps the majority answer. The problem is a snail in a well (it climbs by day and slips at night); a common mistake is dividing depth by the net daily gain and forgetting that it does not slip on the last day.
 
