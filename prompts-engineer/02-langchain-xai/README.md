@@ -13,11 +13,14 @@ Minimal lab: a Python helper that sends a prompt to Grok via LangChain `ChatXAI`
   zero_shot.py     # zero-shot sentiment of a Spanish review
   one_shot.py      # one-shot version of the same review
   few_shot.py      # few-shot version of the same review
+  translate_review.py  # zero-shot translation of an English monitor review (FR, ES, JA)
   pyproject.toml
   .env.example
 ```
 
 The three `*_shot.py` scripts classify the same mixed product review. Run them in order and compare: zero-shot has no examples (free-form answer), one-shot shows a single positive example of a strict label format, and few-shot adds positive, negative, and mixed examples.
+
+`translate_review.py` is a zero-shot translation example: it translates an English monitor review into French, Spanish, and Japanese with a format instruction only (no examples).
 
 `self_consistency.py` complements `ages_cot.py`: it asks the same chain-of-thought question several times at a higher temperature and keeps the majority final answer.
 
@@ -65,11 +68,14 @@ uv run python self_consistency.py
 uv run python zero_shot.py
 uv run python one_shot.py
 uv run python few_shot.py
+uv run python translate_review.py
 ```
 
 `client.get_response(prompt, temperature=0)` usa LangChain `ChatXAI` y lo reutilizan los scripts del lab. El parámetro `temperature` es opcional y no cambia el comportamiento de los demás scripts.
 
 Los scripts `zero_shot.py`, `one_shot.py` y `few_shot.py` clasifican la misma reseña de producto en español. Compáralos: sin ejemplos la respuesta suele ser libre; con un ejemplo (positivo) el modelo copia el formato `SENTIMIENTO` / `CONFIANZA` / `MOTIVO`; con varios ejemplos (positivo, negativo y mixto) también cubre el caso mixto.
+
+`translate_review.py` es un ejemplo zero-shot de traducción: traduce una reseña de monitor en inglés a francés, español y japonés con instrucción de formato, sin ejemplos.
 
 `self_consistency.py` complementa `ages_cot.py`: hace la misma pregunta de razonamiento varias veces con temperatura más alta, extrae cada `RESPUESTA FINAL` y se queda con la que más se repite. El problema es un caracol en un pozo (sube de día y resbala de noche); un error común es dividir la profundidad entre el avance neto y olvidar que el último día ya no resbala.
 
@@ -130,11 +136,14 @@ uv run python self_consistency.py
 uv run python zero_shot.py
 uv run python one_shot.py
 uv run python few_shot.py
+uv run python translate_review.py
 ```
 
 `client.get_response(prompt, temperature=0)` calls LangChain `ChatXAI` and is shared by the lab scripts. The `temperature` parameter is optional and leaves the other scripts unchanged.
 
 `zero_shot.py`, `one_shot.py`, and `few_shot.py` classify the same Spanish product review. Compare them: with no examples the answer is usually free-form; one positive example teaches the strict `SENTIMIENTO` / `CONFIANZA` / `MOTIVO` format; a few examples (positive, negative, and mixed) also cover the mixed case.
+
+`translate_review.py` is a zero-shot translation example: it translates an English monitor review into French, Spanish, and Japanese with a format instruction only (no examples).
 
 `self_consistency.py` complements `ages_cot.py`: it asks the same reasoning question several times at a higher temperature, extracts each `RESPUESTA FINAL`, and keeps the majority answer. The problem is a snail in a well (it climbs by day and slips at night); a common mistake is dividing depth by the net daily gain and forgetting that it does not slip on the last day.
 
