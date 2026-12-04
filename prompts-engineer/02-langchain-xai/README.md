@@ -17,6 +17,8 @@ Minimal lab: a Python helper that sends a prompt to Grok via LangChain `ChatXAI`
   tone_rewrite.py  # zero-shot rewrite of a cold support notice (positive, user-centric)
   simplify_specs.py  # zero-shot rewrite of technical laptop specs for non-technical users
   multi_step_rewrite.py  # multi-step: proofread, then formal-friendly tone
+  support_bot.py   # electronics e-commerce support chatbot (single turn)
+  support_bot_chat.py  # multi-turn electronics support conversation
   pyproject.toml
   .env.example
 ```
@@ -81,6 +83,8 @@ uv run python translate_review.py
 uv run python tone_rewrite.py
 uv run python simplify_specs.py
 uv run python multi_step_rewrite.py
+uv run python support_bot.py
+uv run python support_bot_chat.py
 ```
 
 `client.get_response(prompt, temperature=0)` usa LangChain `ChatXAI` y lo reutilizan los scripts del lab. El parámetro `temperature` es opcional y no cambia el comportamiento de los demás scripts.
@@ -96,6 +100,10 @@ Los scripts `zero_shot.py`, `one_shot.py` y `few_shot.py` clasifican la misma re
 `multi_step_rewrite.py` es un ejemplo multi-paso: Step 1 corrige un borrador informal sin cambiar su estructura; Step 2 cambia el tono a formal y amable.
 
 `self_consistency.py` complementa `ages_cot.py`: hace la misma pregunta de razonamiento varias veces con temperatura más alta, extrae cada `RESPUESTA FINAL` y se queda con la que más se repite. El problema es un caracol en un pozo (sube de día y resbala de noche); un error común es dividir la profundidad entre el avance neto y olvidar que el último día ya no resbala.
+
+`support_bot.py` configura un chatbot de soporte para una tienda de electrónica usando `SystemMessage` (rol, audiencia y tono) y `HumanMessage` a través de `client.get_response()`.
+
+`support_bot_chat.py` amplía el mismo rol de soporte a una conversación multi-turno incluyendo `AIMessage` y un segundo `HumanMessage` para dar seguimiento al problema.
 
 ### Si `uv` no se reconoce (Windows)
 
@@ -158,6 +166,8 @@ uv run python translate_review.py
 uv run python tone_rewrite.py
 uv run python simplify_specs.py
 uv run python multi_step_rewrite.py
+uv run python support_bot.py
+uv run python support_bot_chat.py
 ```
 
 `client.get_response(prompt, temperature=0)` calls LangChain `ChatXAI` and is shared by the lab scripts. The `temperature` parameter is optional and leaves the other scripts unchanged.
@@ -173,6 +183,10 @@ uv run python multi_step_rewrite.py
 `multi_step_rewrite.py` is a multi-step rewrite: Step 1 proofreads a messy shipment note without changing its structure; Step 2 changes the tone to formal and friendly.
 
 `self_consistency.py` complements `ages_cot.py`: it asks the same reasoning question several times at a higher temperature, extracts each `RESPUESTA FINAL`, and keeps the majority answer. The problem is a snail in a well (it climbs by day and slips at night); a common mistake is dividing depth by the net daily gain and forgetting that it does not slip on the last day.
+
+`support_bot.py` sets up an electronics e-commerce support chatbot using `SystemMessage` (role, audience, and tone) and `HumanMessage` via `client.get_response()`.
+
+`support_bot_chat.py` extends the support scenario into a multi-turn conversation by including `AIMessage` and a follow-up `HumanMessage`.
 
 ### If `uv` is not recognized (Windows)
 
