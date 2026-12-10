@@ -1,0 +1,6 @@
+[project]
+name = "chatbot-planing-a-trip-to-paris"
+version = "0.1.0"
+description = "A Paris travel chatbot powered by the Groq API"
+requires-python = ">=3.11"
+dependencies = ["openai>=1.0,<4"]
