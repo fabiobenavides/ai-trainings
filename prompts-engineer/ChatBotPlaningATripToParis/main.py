@@ -36,7 +36,8 @@ def plan_trip(client: OpenAI) -> list[dict[str, str]]:
         answer = response.choices[0].message.content
         if not answer or not answer.strip():
             raise RuntimeError("The Groq API returned an empty response.")
-        conversation.append({"role": "assistant", "content": answer.strip()})
+        response_message = {"role": "assistant", "content": answer}
+        conversation.append(response_message)
     return conversation
 
 
