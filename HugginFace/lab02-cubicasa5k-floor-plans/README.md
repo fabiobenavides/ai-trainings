@@ -9,4 +9,4 @@ python -m pip install -r requirements.txt
 python cargar_planos.py
 ```
 
-The script uses `streaming=True` to read the first floor plan without downloading the entire split. It prints the file name, image dimensions in pixels, and annotation count. Each annotation identifies a feature such as a door, wall, or window.
+The script uses `streaming=True` to read the first floor plan without downloading the entire split. It prints the file name, image dimensions in pixels, and total number of annotations. It also counts annotated doors (category ID 3) and windows (category ID 8). A count of zero means the plan has no annotations for that category.
