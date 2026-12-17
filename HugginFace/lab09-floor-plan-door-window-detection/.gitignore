@@ -1,0 +1,5 @@
+.venv/
+D-FINE/
+floorplan-dfine-str/
+output/
+__pycache__/

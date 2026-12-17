@@ -1,0 +1,12 @@
+# Inference dependencies from digitalpresso/floorplan-dfine-str at e117e4d.
+torch>=2.1
+torchvision>=0.16
+pillow
+pyyaml
+safetensors
+scipy
+tensorboard
+faster-coco-eval
+calflops
+# calflops imports AutoTokenizer during D-FINE startup.
+transformers>=4.40,<5
