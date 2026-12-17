@@ -1,0 +1,4 @@
+Serving a Cursor agent
+
+- The same FastMCP conversion and rate-listing functions from lab02 now serve an agent. Their descriptions identify the supported codes and the use of fixed rates.
+- Inspect server results when the agent's wording is ambiguous. The server validates codes and amounts while the client handles model credentials and the conversation.

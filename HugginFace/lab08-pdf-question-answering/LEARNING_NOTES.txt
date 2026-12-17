@@ -1,0 +1,5 @@
+Extracting an answer from a policy PDF
+
+- answer_question.py joins the extracted text from every page and asks for the resignation notice period. The answer is a span selected from that context.
+- Use this for questions whose answers appear explicitly in a text-based document. Lab04 can score a passage for relevance, while this lab selects words within the text.
+- Read the printed text around the answer to check conditions or exceptions. Page boundaries are lost in the joined context, scanned pages may yield no usable text, and the script prints the document to the console.

@@ -1,0 +1,4 @@
+Letting a Cursor agent choose a tool
+
+- The client gives a Cursor agent access to the local FastMCP converter. Compare the streamed tool calls with the explicitly named calls in lab02.
+- Use this for natural-language requests when the exact call sequence can vary. Set CURSOR_API_KEY and inspect actual arguments and results before judging the final reply.

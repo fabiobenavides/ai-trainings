@@ -1,0 +1,4 @@
+Calling an MCP tool directly
+
+- Trace discovery, a successful conversion and an unsupported BTC request across a local stdio connection. No model credentials are needed for the scripted client.
+- Use this as a repeatable protocol check. Fixed rates make 50 USD to MXN easy to verify, but they are unsuitable for a current exchange quote.

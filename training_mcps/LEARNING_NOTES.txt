@@ -1,0 +1,6 @@
+Choosing an MCP exercise
+
+- Start with 01 and 02 to compare server libraries using the same conversion and scripted client calls. Fixed rates make incorrect arguments and results easy to spot.
+- Use 03 for Cursor agent messages or 04 for LangChain tool discovery and invocation. Both add model access and variable tool selection to the direct-client baseline.
+- Choose 05 when a client needs to read a dataset by URI before requesting a calculation. Choose 06 to follow a request through a second MCP server to an external catalog.
+- Set up each component using its own project dependencies. For debugging, locate the first failing boundary: process launch, MCP discovery, tool execution or model response.

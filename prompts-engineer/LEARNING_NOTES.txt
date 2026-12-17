@@ -1,0 +1,6 @@
+Designing prompts and conversations
+
+- 01-intro is the shortest path from a user message to a printed OpenAI reply. Use it to check a single instruction in isolation.
+- 02-langchain-xai keeps the provider fixed across many exercises. Its three review classifiers make a controlled comparison of how examples influence the answer.
+- ChatBotPlaningATripToParis sends earlier replies back to Groq. Choose it to trace how a conversation grows across requests.
+- Use the key for the provider each script calls. When studying prompt changes, keep the model and input fixed so a provider change cannot explain the result.

@@ -1,0 +1,5 @@
+Following a book search through two MCP servers
+
+- Trace a request from the LangChain client to the orchestrator in server, then to the MCP wrapper in open_library and finally to the catalog's HTTP API.
+- Use this design to reuse catalog tools behind another interface. Compared with the single currency server, it adds a process boundary and depends on network access.
+- Run server/smoke_test.py in the server environment to exercise discovery and a book search without a model call. This helps locate failures before adding the agent.

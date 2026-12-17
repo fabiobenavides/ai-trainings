@@ -1,0 +1,4 @@
+Inspecting LangChain messages
+
+- client.py resolves LAB_MODEL, loads tools through MCPAdapter and passes them to create_agent. Follow the tool request and response through the printed messages.
+- Compare the arguments with lab01's direct call to tell an incorrect model selection from a calculation error. The default model uses OpenAI credentials.

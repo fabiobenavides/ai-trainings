@@ -1,0 +1,6 @@
+Working with datasets and pretrained models
+
+- Lab01 samples continuations. Lab06 constrains generation using a source passage. Compare how much of the output you can verify against the input.
+- Labs 03 to 05 use scores for different decisions: grammar, passage relevance and topic choice. Lab07 shows how a tokenizer and a task-specific checkpoint fit together.
+- For document questions, lab08 extracts text. For floor plans, lab02 reads annotations and lab09 predicts boxes from pixels. Choose according to the information available in your input.
+- Use each lab's requirements file. Allow for the initial download, and check lab09's extra model and code setup before running detection.

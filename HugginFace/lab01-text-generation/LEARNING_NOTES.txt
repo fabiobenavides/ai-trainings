@@ -1,0 +1,5 @@
+Sampling continuations with GPT-2
+
+- generar_texto.py asks GPT-2 for two continuations of the same prompt, each limited to ten new tokens. The printed text includes the prompt.
+- Use sampling to explore alternative story openings. The short limit makes differences quick to inspect but can cut off a sentence.
+- Run the same prompt twice and compare only the added text. Unlike the summary in lab06, a continuation has no source passage against which to check its claims.

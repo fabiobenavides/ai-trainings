@@ -1,0 +1,4 @@
+Discovering and calling tools
+
+- client.py starts the sibling server, lists its tools and explicitly calls list_rates and convert_currency. Follow the structured result and the error flag on the BTC call.
+- Use this client to isolate launch or argument errors before adding an agent. It needs uv or the server's prepared virtual environment.

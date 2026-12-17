@@ -1,0 +1,6 @@
+Counting predicted doors and windows
+
+- detect_openings.py runs a detector on an image or renders PDF pages at the chosen DPI. It filters predictions to doors and windows and writes annotated.png and detections.json.
+- Use this to estimate counts for an unlabeled plan. Lab02 counts existing annotations, which can serve as a reference if you evaluate the detector on the same labeled plan.
+- Set up the model weights and D-FINE checkout listed in the README. Try one PDF page first and inspect the overlay for missed or duplicate openings. A higher DPI uses more memory.
+- Use separate output directories when comparing runs so that a new overlay and JSON file do not replace the previous pair.

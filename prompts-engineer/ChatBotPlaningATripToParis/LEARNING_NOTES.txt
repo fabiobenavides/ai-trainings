@@ -1,0 +1,6 @@
+Keeping a tour guide conversation in context
+
+- main.py uses the OpenAI client with Groq's endpoint. A system message sets the guide's role, answer length and units. Three scripted questions each add a user message and an assistant reply to the history.
+- Inspect the transcript for a route-dependent estimate in miles and exactly three artwork titles. These checks assess instruction following without requiring identical wording.
+- Compared with 01-intro, sending prior turns preserves context and grows the input on each call. Distances are model estimates because the script does not query a routing service.
+- Use GROQ_API_KEY and check access to the configured openai/gpt-oss-20b model. Edit the question list to try a follow-up that depends on an earlier reply.

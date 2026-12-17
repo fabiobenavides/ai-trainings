@@ -1,0 +1,7 @@
+Testing prompt design with one model
+
+- Run zero_shot.py, one_shot.py and few_shot.py on the shared mixed review. Score two things separately: whether the label fits and whether the reply follows the required format.
+- Use translate_review.py, tone_rewrite.py and simplify_specs.py to practice preserving meaning while changing language, tone or audience. In multi_step_rewrite.py, inspect whether constraints survive each stage.
+- Compare the system instructions in support_bot.py with the prepared conversation in support_bot_chat.py. Check whether the reply uses the customer's Windows and Bluetooth details.
+- self_consistency.py samples multiple answers and votes on the extracted results. This costs extra calls, and agreement can still favor an incorrect answer. Check the winning number against a hand calculation.
+- Set XAI_API_KEY for the shared ChatXAI helper. Keep LAB_MODEL fixed when comparing prompts and record the examples used.

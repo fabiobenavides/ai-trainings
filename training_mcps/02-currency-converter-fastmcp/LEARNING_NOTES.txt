@@ -1,0 +1,4 @@
+Changing the server library
+
+- Compare server/server.py with lab01: FastMCP registers the same named tools, so the direct client can request the same conversion.
+- Use the unchanged success and error cases to check compatibility. The switch changes server dependencies, so use this lab's own project environments.

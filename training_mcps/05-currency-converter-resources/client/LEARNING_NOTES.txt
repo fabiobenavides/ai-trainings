@@ -1,0 +1,4 @@
+Loading context before an agent call
+
+- Follow _load_rates_from_resource as it finds the URI, reads the response and checks that the decoded payload contains rates. The client includes that data in the agent request.
+- Use the resource output to check which table informed the reply. With a larger dataset, sending the entire payload would increase prompt size.

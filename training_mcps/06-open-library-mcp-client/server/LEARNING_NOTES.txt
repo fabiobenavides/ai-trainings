@@ -1,0 +1,4 @@
+Acting as both server and client
+
+- The orchestrator exposes find_books and find_authors upstream, then launches the sibling Open Library service through a FastMCP client and forwards the request.
+- Use smoke_test.py to list downstream tools and search for 'clean code' with a limit of three. Discovery can succeed even if the external catalog is unavailable for the search.

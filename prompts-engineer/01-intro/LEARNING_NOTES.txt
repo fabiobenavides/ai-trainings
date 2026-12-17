@@ -1,0 +1,5 @@
+A single chat completion
+
+- main.py sends one user message asking for a short greeting and extracts the first reply's text. This is a small end-to-end check of model access and response handling.
+- Set OPENAI_API_KEY and use LAB_MODEL if you need to select a model available to your account. Each run sends a new request.
+- Change only the length instruction and check whether the answer follows it. For a follow-up that depends on an earlier answer, compare the message history in the Paris lab.

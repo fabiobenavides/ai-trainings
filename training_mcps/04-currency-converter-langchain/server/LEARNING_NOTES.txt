@@ -1,0 +1,4 @@
+Reusing the converter across clients
+
+- The server still exposes list_rates and convert_currency with the same fixed USD pivot. LangChain is a dependency of the calling application.
+- To isolate a client change, compare this module with lab03's server and check the same amount and currency pair. A correct result should survive a change of model provider.

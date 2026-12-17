@@ -1,0 +1,4 @@
+Sharing a file between a resource and tools
+
+- server.py loads data/rates.json once per process, normalizes codes and serves the same rates through the JSON resource and the tools.
+- This keeps data reads and conversions consistent within a run. Restart the server after editing the file so the cached payload is reloaded.

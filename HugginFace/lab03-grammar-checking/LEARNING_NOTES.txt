@@ -1,0 +1,5 @@
+Scoring an English sentence
+
+- check_grammar.py passes one sentence to a text classifier and prints a label and score. Try the default sentence and then add the missing article before 'dog'.
+- Use a classifier to flag sentences for review. A score alone gives the writer little guidance on which words to change.
+- Check the checkpoint's label meanings and try acceptable variants before setting a threshold. For a rewritten sentence, compare the rewrite exercises in prompts-engineer/02-langchain-xai.

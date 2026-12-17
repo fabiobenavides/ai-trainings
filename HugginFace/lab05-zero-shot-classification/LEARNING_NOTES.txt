@@ -1,0 +1,5 @@
+Choosing among candidate topics
+
+- classify_topic.py scores politics, science and sports for a sentence about surgical robots and prints the highest-ranked label and its score.
+- Use zero-shot classification to prototype routing when your categories change. Unlike lab03's fixed grammar labels, you supply the topic names at inference time.
+- Replace science with medicine, then try an unrelated sentence. The script always prints a winner, so inspect all scores before using it to route ambiguous requests.

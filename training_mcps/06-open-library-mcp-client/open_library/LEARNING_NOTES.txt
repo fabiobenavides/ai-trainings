@@ -1,0 +1,4 @@
+Turning catalog HTTP responses into tools
+
+- search_books and search_authors query separate Open Library endpoints and return compact records. Look at how a work key becomes a link and how missing fields are handled.
+- Use bounded results for short catalog lookups. A positive limit is required and values above 20 are capped. An empty search and a failed HTTP request have different meanings.

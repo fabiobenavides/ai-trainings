@@ -1,0 +1,5 @@
+Comparing two ways to shorten a passage
+
+- summarize_greece.py takes the first two sentences as an extractive baseline and uses T5 to generate an abstractive summary of the same passage.
+- The baseline preserves exact wording but can miss facts near the end. A generated overview can combine distant facts, so check names, locations and claims against the source.
+- compare_summary_lengths.py uses 20-36 and 60-100 new tokens. Compare which facts survive each setting. The script also prints words and characters, which are different units from tokens.

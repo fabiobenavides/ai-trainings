@@ -1,0 +1,4 @@
+Registering FastMCP tools
+
+- FastMCP's tool decorators expose convert_currency and list_rates. The server keeps the same USD-based demo table and validation as lab01.
+- Keeping the arithmetic fixed isolates the library change. Compare the server imports and ToolError handling, then exercise both implementations with their direct clients.

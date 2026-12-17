@@ -1,0 +1,4 @@
+Reading rate data as an MCP resource
+
+- The client discovers and reads currency://rates before invoking the agent. Conversion remains a callable tool, and both paths use the same JSON rate table.
+- Compare lab04 when a calculation is all you need. A resource makes the reference data directly inspectable, at the cost of an extra read and more model context.

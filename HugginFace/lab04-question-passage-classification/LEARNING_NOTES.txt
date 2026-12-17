@@ -1,0 +1,5 @@
+Scoring a candidate passage
+
+- classify_passage.py sends the question and the Brittany passage as one comma-separated string. The README shows how to pass the question and passage separately using text_pair.
+- Keep the question fixed and compare the Brittany and Paris passages in the paired format. Inspect the score even when the displayed label stays the same.
+- Use relevance scores to rank candidate passages. A highly ranked passage still needs to contain the requested fact. Lab08 shows the separate step of extracting an answer.

@@ -1,0 +1,4 @@
+Connecting LangChain to MCP
+
+- The client uses MCPAdapter to make the local currency tools available to a LangChain agent. Compare this with the Cursor-specific bridge and events in lab03.
+- Use this when experimenting with model providers against one tool contract. Verify the selected model supports tool calling and configure the corresponding API key.

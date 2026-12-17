@@ -1,0 +1,4 @@
+Interpreting the demo rate table
+
+- rates.json stores units of each currency per USD. With MXN at 17.2, one USD buys 17.2 MXN, and converting MXN back to USD divides by 17.2.
+- Keep the USD base at 1 and use positive rates. This small fixture makes conversions reproducible. It has no market timestamp or automatic refresh.

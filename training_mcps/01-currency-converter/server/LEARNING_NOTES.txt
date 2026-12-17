@@ -1,0 +1,4 @@
+Implementing the conversion contract
+
+- server.py registers two tools with MCPServer. The converter normalizes currency codes, divides by the source rate and multiplies by the target rate.
+- Trace 50 USD through the fixed rate of 17.2 MXN per USD to get 860 MXN. Try a negative amount to see how a validation failure becomes a ToolError.

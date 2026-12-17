@@ -1,0 +1,5 @@
+Reading floor-plan annotations
+
+- cargar_planos.py streams the training split, takes the first plan and counts category IDs in its existing annotations. Doors use ID 3 and windows use ID 8 in this example.
+- Streaming lets you inspect the image dimensions and labels without downloading the whole split. One plan tells you little about the distribution of classes.
+- Use this to inspect a labeled dataset before evaluating predictions. Verify the category mapping when changing datasets. For an unlabeled drawing, see lab09.

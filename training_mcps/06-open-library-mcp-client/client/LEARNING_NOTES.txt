@@ -1,0 +1,4 @@
+Calling the catalog through the orchestrator
+
+- The LangChain client loads the orchestrator's tools through MCPAdapter. Inspect its tool messages to see the search arguments and the catalog data supplied to the model.
+- Set credentials for LAB_MODEL. Compare a book mentioned in the final reply with its returned title and author, especially when several works have similar names.

@@ -1,0 +1,5 @@
+From subword tokens to sentiment
+
+- tokenize_text.py displays how the uncased DistilBERT tokenizer splits a sentence. Inspect what happens to capitals and punctuation before trying your own wording.
+- analyze_sentiment.py loads a tokenizer and sequence classifier from the same checkpoint and combines them in a pipeline. Matching them keeps token IDs aligned with the learned vocabulary.
+- Use token inspection to debug input handling. For a mixed review, the English sentiment model still chooses between its trained labels. Compare with the mixed-label prompt in prompts-engineer/02-langchain-xai.

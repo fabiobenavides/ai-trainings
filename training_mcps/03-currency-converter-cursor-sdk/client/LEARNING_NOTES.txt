@@ -1,0 +1,4 @@
+Reading a Cursor agent run
+
+- client.py launches the async bridge, registers the currency server and streams assistant text, tool calls and status changes. The final run status is available after the stream.
+- Check the tool event for the selected currency codes and amount. Separate a bridge startup failure from a run that starts and ends in error.

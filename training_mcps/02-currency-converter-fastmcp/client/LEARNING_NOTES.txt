@@ -1,0 +1,4 @@
+Checking client compatibility
+
+- The MCP client uses list_tools and call_tool against a FastMCP process. Compare the returned names, 50 USD conversion and unsupported BTC error with lab01.
+- A matching tool list alone is insufficient: inspect the result fields and error flag as well. The client runs a fixed sequence with no model call.
