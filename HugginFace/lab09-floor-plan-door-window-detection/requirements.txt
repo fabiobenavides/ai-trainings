@@ -2,6 +2,8 @@
 torch>=2.1
 torchvision>=0.16
 pillow
+# Render vector and scanned PDF pages locally.
+pypdfium2>=4.30,<6
 pyyaml
 safetensors
 scipy
