@@ -1,0 +1,266 @@
+LLM APPLICATION LIFECYCLE — DEPLOYMENT
+
+Companion diagram: deployment-lifecycle.png
+
+The diagram follows the project through three phases: ideation, development
+and operations. The two-way arrows show that evidence can send the team back
+to an earlier phase. Deployment is highlighted because it puts an evaluated
+version into use. Monitoring then shows how that version behaves with real
+traffic. The companion development-cycle.txt follows a single request through
+the application. This guide follows the project around that application.
+
+Running example: build a support assistant that can explain the return policy
+and check whether the customer can return order 123. The policy can change
+and the answer about a specific order depends on current order data.
+
+1. IDEATION — Define the problem and check feasibility
+-------------------------------------------------------
+Goal: decide what the assistant should do, what data it can use and which
+model is suitable. Write down what a successful answer looks like before
+investing in an implementation.
+
+Data acquisition
+Collect current policy documents, identify the fields the order system can
+provide and prepare representative questions with expected answers. Check
+ownership, permitted use, freshness and coverage. Include a personalized item,
+a missing delivery date and paraphrases such as “Can I send it back?” Reserve
+some questions for evaluation. Realistic examples reveal missing information
+early, but collecting and maintaining them takes work. If there is no reliable
+delivery date, narrow the scope to explaining the policy until that gap is fixed.
+
+Base model selection
+Compare candidate models on the same small set of realistic cases. Check
+answer quality, supported languages, tool calling, response time, cost and
+whether the hosting setup meets the data requirements. A smaller model may
+serve straightforward requests quickly and cheaply. A stronger model may
+handle ambiguous phrasing more consistently at higher cost. For the return
+assistant, test whether each candidate can request the correct lookup when
+the user supplies an order number and ask for it when it is missing.
+
+2. DEVELOPMENT — Build the workflow and evaluate it
+---------------------------------------------------
+Goal: turn the proposed solution into an application that can be tested.
+Keep the cases and acceptance criteria tied to the behavior users need.
+
+Prompt engineering
+Give the model instructions, relevant context and examples of expected
+answers. Ask it to explain the reason for a return decision and to say when
+the lookup failed. Prompts are quick to revise. Their effect can vary across
+questions and model versions. Test paraphrases and incomplete inputs after
+each revision.
+
+Chains and agents
+A chain specifies the sequence. For a return, it can verify access, retrieve
+the policy, read the order and calculate the deadline with code. An agent
+can choose among permitted tools when the sequence depends on the request,
+such as a message combining a return and a missing shipment. A chain is
+easier to reproduce and test. An agent offers flexibility but can add calls,
+latency and paths that need testing.
+
+RAG versus fine-tuning
+RAG (retrieval-augmented generation) retrieves relevant source passages as
+the request is processed. Use it for information that changes, such as the
+return policy. It can show the source, but a wrong country or version in the
+retrieved passage can spoil the answer. Fine-tuning updates model behavior
+using training examples. Consider it for a stable, repeated task, such as
+labeling “return” versus “warranty” when prompting still leaves confusion.
+It needs representative labeled examples and independent evaluation. An
+application can use both techniques and can query the order system directly
+for current order facts.
+
+Testing
+Check the final answer and the steps that produce it. Use cases within and
+outside the return window, at the exact deadline, with missing dates and
+with an order the requester cannot access. Check the policy version, lookup
+result, decision and response time. Run the same cases before releasing a
+change to catch regressions. Tests catch known failure modes early. Live
+traffic can still expose combinations the test cases missed.
+
+3. OPERATIONS — Release, observe and maintain the application
+-------------------------------------------------------------
+Goal: make the evaluated version available and keep its quality, reliability
+and cost within agreed limits as traffic and data change.
+
+Deployment
+Release an identifiable version of the model, prompts, workflow and source
+configuration. Start with a small share of traffic or a pilot group. Compare
+quality, latency and failed lookups against the agreed thresholds before
+expanding. A staged release limits the impact of defects but takes longer.
+Keep the previous working version available so the team can roll back when
+a rollout crosses a threshold.
+
+Monitoring and observability
+Monitoring tells you a measure changed, such as the share of order lookups
+that time out. Observability helps explain the change using signals from
+individual steps. For a failed return answer, a trace can show the policy
+version retrieved, which tool ran, its status and how long it took. Keep
+sensitive details out of diagnostic records when they are unnecessary.
+Measurements help narrow the cause. Answer quality can also require sampling
+or human review because an incorrect decision may generate a successful
+technical response.
+
+Cost management
+Track spend per request and per resolved case. Count model input and output,
+repeat calls, retrieval and tool use. If costs rise, check whether long policy
+passages or repeated order lookups explain the increase. Shorter context or
+a smaller model for simple requests can lower spend. Verify that the change
+still meets quality targets and handles edge cases.
+
+Governance and security
+Define who owns the service, approves releases, can access records and handles
+incidents. Limit tool permissions and verify order access in the application
+before retrieving customer data. Decide what can be logged and how long it
+can be kept. Test that a user request or retrieved passage cannot override
+these controls. The checks add maintenance work and make it possible to
+review who changed the system and how it handled sensitive information.
+
+4. REVIEW — Follow the evidence across phases
+----------------------------------------------
+After a small rollout, some answers cite an expired return policy. Pause the
+expansion and inspect a trace. If the retrieved source became stale during
+index updates, fix the publishing process in operations. If the current
+passage exists but retrieval ranks the wrong version higher, return to
+development to test version filtering. If nobody can identify the official
+policy source, return to ideation to establish ownership and access. Turn the
+observed failure into an evaluation case and rerun it before expanding.
+
+========================================================================
+
+CICLO DE VIDA DE UNA APLICACIÓN LLM — DESPLIEGUE
+
+Diagrama complementario: deployment-lifecycle.png
+
+El diagrama sigue el proyecto a través de tres fases: ideación, desarrollo
+y operación. Las flechas de doble sentido indican que la evidencia puede
+hacer que el equipo vuelva a una fase anterior. El despliegue se destaca
+porque pone en uso una versión evaluada. La monitorización permite observar
+cómo se comporta con tráfico real. La guía development-cycle.txt sigue una
+solicitud dentro de la aplicación. Esta guía sigue el proyecto completo.
+
+Ejemplo: construir un asistente de soporte que explique la política de
+devoluciones y compruebe si un cliente puede devolver el pedido 123. La
+política puede cambiar y la respuesta sobre un pedido concreto depende de
+los datos actuales del pedido.
+
+1. IDEACIÓN — Definir el problema y comprobar la viabilidad
+-----------------------------------------------------------
+Objetivo: decidir qué debe hacer el asistente, qué datos puede usar y qué
+modelo conviene. Define cómo sería una respuesta satisfactoria antes de
+invertir en la implementación.
+
+Obtención de datos
+Reúne los documentos vigentes de la política, identifica los campos que
+ofrece el sistema de pedidos y prepara preguntas representativas con sus
+respuestas esperadas. Revisa quién es responsable de los datos, qué usos
+están permitidos, si están actualizados y qué casos cubren. Incluye un
+producto personalizado, una fecha de entrega ausente y preguntas como
+«¿Puedo mandarlo de vuelta?». Reserva algunos casos para la evaluación.
+Los ejemplos realistas revelan carencias pronto, pero reunirlos y mantenerlos
+requiere trabajo. Si no hay una fecha de entrega fiable, limita el alcance a
+explicar la política hasta resolver esa carencia.
+
+Selección del modelo base
+Compara los modelos candidatos con el mismo conjunto pequeño de casos
+realistas. Revisa la calidad, los idiomas, las llamadas a herramientas, el
+tiempo de respuesta, el coste y si el alojamiento cumple los requisitos de
+los datos. Un modelo pequeño puede resolver solicitudes sencillas con rapidez
+y a bajo coste. Uno más capaz puede manejar frases ambiguas con mayor
+consistencia a un coste superior. En el ejemplo, prueba si cada modelo pide
+la consulta correcta al recibir el número de pedido y solicita ese número
+cuando falta.
+
+2. DESARROLLO — Construir el flujo y evaluarlo
+----------------------------------------------
+Objetivo: convertir la propuesta en una aplicación que se pueda probar.
+Vincula los casos y criterios de aceptación con lo que necesita el usuario.
+
+Ingeniería de prompts
+Proporciona instrucciones, contexto pertinente y ejemplos de respuestas
+esperadas. Pide que la respuesta justifique la decisión y que indique si
+falló la consulta. Los prompts se pueden revisar rápido. Su efecto puede
+variar según la pregunta o la versión del modelo. Prueba distintas formas
+de preguntar y entradas incompletas después de cada revisión.
+
+Cadenas y agentes
+Una cadena fija la secuencia. Para una devolución, puede verificar el acceso,
+recuperar la política, leer el pedido y calcular el plazo con código. Un
+agente puede elegir entre herramientas autorizadas cuando la secuencia
+depende de la solicitud, por ejemplo si un mensaje combina una devolución
+y un envío perdido. Una cadena es más fácil de reproducir y probar. Un
+agente aporta flexibilidad, pero puede añadir llamadas, tiempo de respuesta
+y rutas que requieren pruebas.
+
+RAG frente a ajuste fino
+RAG (generación aumentada por recuperación) obtiene fragmentos pertinentes
+al procesar la solicitud. Úsalo con información que cambia, como la política
+de devoluciones. Permite mostrar la fuente, pero recuperar el país o la
+versión equivocados puede arruinar la respuesta. El ajuste fino modifica el
+comportamiento del modelo con ejemplos de entrenamiento. Considéralo para
+una tarea estable y repetida, como clasificar «devolución» y «garantía» si
+los prompts aún dejan confusiones. Requiere ejemplos etiquetados
+representativos y una evaluación independiente. La aplicación puede
+combinar ambas técnicas y consultar directamente el sistema de pedidos
+para conocer los datos actuales.
+
+Pruebas
+Comprueba la respuesta final y los pasos que la producen. Prueba pedidos
+dentro y fuera del plazo, en el día límite, sin fecha y sin acceso para quien
+hace la consulta. Revisa la versión de la política, el resultado de la
+consulta, la decisión y el tiempo de respuesta. Ejecuta los mismos casos
+antes de publicar un cambio para detectar regresiones. Las pruebas detectan
+fallos conocidos temprano. El tráfico real aún puede revelar combinaciones
+que quedaron fuera de los casos evaluados.
+
+3. OPERACIÓN — Publicar, observar y mantener la aplicación
+----------------------------------------------------------
+Objetivo: poner en uso la versión evaluada y mantener la calidad, la
+fiabilidad y el coste dentro de los límites acordados a medida que cambian
+el tráfico y los datos.
+
+Despliegue
+Publica una versión identificable del modelo, los prompts, el flujo y la
+configuración de las fuentes. Empieza con una parte pequeña del tráfico o
+un grupo piloto. Compara la calidad, el tiempo de respuesta y las consultas
+fallidas con los umbrales acordados antes de ampliar el acceso. Un despliegue
+gradual limita el impacto de los defectos, aunque toma más tiempo. Conserva
+la versión anterior que funcionaba para poder volver a ella si se supera un
+umbral.
+
+Monitorización y observabilidad
+La monitorización avisa si cambia una medida, como el porcentaje de consultas
+de pedidos que agotan el tiempo de espera. La observabilidad ayuda a explicar
+ese cambio con señales de cada paso. La traza de una respuesta fallida puede
+mostrar qué versión de la política se recuperó, qué herramienta se usó, su
+estado y cuánto tardó. Evita registrar datos sensibles que no hagan falta
+para diagnosticar. Las mediciones ayudan a acotar la causa. La calidad de las
+respuestas también puede requerir muestreo o revisión humana, porque una
+decisión incorrecta puede aparecer como una respuesta técnicamente exitosa.
+
+Gestión de costes
+Mide el gasto por solicitud y por caso resuelto. Cuenta la entrada y salida
+del modelo, las llamadas repetidas, la recuperación y el uso de herramientas.
+Si el coste sube, comprueba si aumentó la longitud de los fragmentos o se
+repiten las consultas de pedidos. Reducir el contexto o usar un modelo más
+pequeño en solicitudes sencillas puede bajar el gasto. Verifica que el
+cambio cumple los criterios de calidad y conserva los casos límite.
+
+Gobernanza y seguridad
+Define quién responde por el servicio, quién aprueba cambios, quién puede ver
+los registros y quién atiende incidentes. Limita los permisos de las
+herramientas y comprueba el acceso al pedido en la aplicación antes de
+recuperar datos del cliente. Decide qué se registra y cuánto tiempo se puede
+conservar. Prueba que una petición del usuario o un pasaje recuperado no
+puedan anular esos controles. Las comprobaciones añaden trabajo de
+mantenimiento y permiten revisar quién cambió el sistema y cómo manejó
+información sensible.
+
+4. REPASO — Seguir la evidencia entre fases
+--------------------------------------------
+Tras un despliegue piloto, algunas respuestas citan una política vencida.
+Pausa la ampliación e inspecciona una traza. Si la fuente quedó desactualizada
+al refrescar el índice, corrige el proceso de publicación en operación. Si
+el pasaje actual existe pero la búsqueda prioriza la versión anterior,
+vuelve a desarrollo para probar filtros por versión. Si nadie puede
+identificar la fuente oficial, vuelve a ideación para definir quién es
+responsable y cómo se accede a ella. Convierte el fallo observado en un caso
+de evaluación y vuelve a ejecutarlo antes de ampliar el despliegue.

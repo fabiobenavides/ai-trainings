@@ -1,0 +1,6 @@
+LLM application development
+
+- Open development-cycle.png alongside development-cycle.txt to follow the application flow, the test before deployment and the feedback loop after a failed test. The guide presents English first and Spanish second and requires no setup.
+- Use the four practice cases to choose between prompt changes, retrieval, workflow changes and fine-tuning. Check the evidence available at the failing step before choosing a fix.
+- Compare a policy question with a question about a specific order. A policy passage can support the first answer. The second also requires current order data.
+- Open deployment-lifecycle.png alongside deployment-lifecycle.txt to study ideation, development and operations. Trace a failed rollout and decide whether the evidence points to an operational change, an application fix or a new model or data source.

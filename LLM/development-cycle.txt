@@ -1,0 +1,233 @@
+THE DEVELOPMENT CYCLE OF AN LLM APPLICATION
+
+Companion diagram: development-cycle.png
+
+1. How to read the arrows
+--------------------------
+Start with the horizontal path through the diagram.
+
+  Input → prompt → LLM → output → tests → approval → deployment
+
+The input is what arrives at the application, such as a customer's question.
+The prompt is the message the application prepares for the model. It can
+combine the question, application instructions and supporting data. The LLM
+generates a response from that context. The output can be text for a person
+or structured data for another program.
+
+The arrows inside the box show why a request can take several steps. The
+model can request a lookup. The application code carries it out and adds the
+result to the next prompt. A chain defines the steps in advance. An agent
+lets the model choose the next step from the tools the application provides.
+
+The dashed arrows show the development team's feedback loop. When a version
+fails tests, the team identifies the cause, changes the relevant component
+and evaluates it again. The diamonds mark decisions. The team can fix one
+component or combine techniques. Approval applies to the version evaluated
+before deployment.
+
+2. An end-to-end example
+-------------------------
+A customer asks, “Can I still return order 123?” Suppose the current policy
+allows returns within 30 days of delivery and excludes personalized items.
+The application needs two kinds of evidence to answer.
+
+  • General rule. The application retrieves the policy passage that states
+    the deadline and exceptions.
+  • Order facts. After verifying the customer's access, the application
+    checks the order system. The item is standard and arrived 18 days ago.
+
+The chain checks those conditions and passes the result and the passage to
+the model. An expected response would be “Yes. Your item is standard, and
+18 of the 30 days allowed since delivery have passed.” If the order lookup
+fails, the system can still explain the general rule and leave the decision
+about that order open.
+
+3. Four ways to fix a failure
+------------------------------
+PROMPT ENGINEERING | Change the instructions or examples
+Scenario: the model receives the correct policy and order details, but
+answers “yes” without explaining why. Ask it to give the decision followed
+by the order fact and the rule that justify it. Include an example showing
+how to respond when the delivery date is missing.
+Advantage: you can try a small, reversible change without training.
+Drawback: the wording may work for some questions and fail for others.
+First check that the model already receives the necessary data.
+
+RAG | Retrieve information before generating the response
+Scenario: the assistant cites an outdated policy. With RAG (retrieval-
+augmented generation), the application finds relevant passages and adds
+them to the prompt. The vector database in the diagram supports search by
+similarity of meaning, such as matching “send it back” with “return.”
+Advantage: you can update the source and show the supporting passage without
+retraining the model. Drawback: retrieval can find similar text for the
+wrong country or an earlier policy version. First check which passage made
+it into the prompt. If it was the right one, check how the model used it.
+
+CHAINS AND AGENTS | Coordinate lookups, decisions and tools
+Scenario: the assistant knows the rule but counts from the purchase date.
+A chain can look up the order, read the delivery date and calculate the
+elapsed days in code. Its fixed path makes the error easy to reproduce. A
+new request, such as a shipping issue, may require a different path. An
+agent is useful when a request could require different tools and the
+sequence emerges as it works. That flexibility adds latency and makes each
+path harder to predict. Before changing the prompt, check which tool ran,
+what input it received and what it returned.
+
+FINE-TUNING | Train the model on examples of the task
+Scenario: thousands of requests must be sorted into stable categories,
+such as “return” or “warranty.” If a well-crafted prompt with examples
+still confuses the two, you can fine-tune a compatible model on labeled
+requests. Advantage: it can improve consistency on a repetitive task.
+Drawback: preparing representative examples, training and maintaining
+versions takes time. The model can also learn incorrect labels. Compare the
+fine-tuned model against the original prompt on cases held out for
+evaluation. A policy that changes each month is easier to maintain in a
+source the application can query.
+
+4. What to test and when to deploy
+-----------------------------------
+Define the expected result before testing an improvement. In this example,
+use one order within the return window, one outside it, one with a
+personalized item and one missing a delivery date. For borderline cases,
+agree on the exact counting rule with the policy owner. For each case, check
+the decision, the cited passage and the data used. A fluent answer can reach
+the right conclusion by chance or rely on the wrong policy.
+
+Run the same cases before and after each change. Keep the cases that already
+passed to catch regressions. Alongside quality, measure wait time and cost per
+request if they affect real-world use. Deploy the version that meets the agreed
+criteria. Once it is in use, turn observed failures into new test cases for
+the next iteration.
+
+5. Quick review — cover the last column and choose what to check first
+----------------------------------------------------------------------
+Observation                         First check
+The facts are right, but the        Prompt — did it ask for a justification?
+decision lacks an explanation.
+The answer cites a different policy. RAG — which version was retrieved?
+The answer uses the payment date.   Chain — which field did the lookup return?
+Stable categories get mixed up,     Fine-tuning — are there labeled examples
+even with good examples.            and independent cases to measure gains?
+
+Thought experiment — change only the delivery date from 18 days ago to
+35 days ago. The retrieved policy should stay the same and the decision
+should change. If both answers are “yes,” trace the date from the order
+lookup to the output. The first step that drops or misuses the date points
+to the fix.
+
+========================================================================
+
+EL CICLO DE DESARROLLO DE UNA APLICACIÓN CON LLM
+
+1. Cómo leer las flechas
+------------------------
+Sigue primero el recorrido horizontal del diagrama.
+
+  Entrada → prompt → LLM → salida → pruebas → aprobación → despliegue
+
+La entrada es lo que llega a la aplicación, por ejemplo una pregunta del
+cliente. El prompt es el mensaje que la aplicación prepara para el modelo.
+Puede reunir la pregunta, instrucciones de la aplicación y datos de apoyo.
+El LLM genera una respuesta a partir de ese contexto. La salida puede ser
+texto para una persona o datos estructurados que consumirá otro programa.
+
+Las flechas dentro del recuadro muestran por qué una petición puede requerir
+varios pasos. El modelo puede solicitar una consulta. El código que coordina
+la aplicación la ejecuta e incorpora el resultado al siguiente prompt. Una
+cadena fija los pasos de antemano. Un agente permite que el modelo elija el
+siguiente paso entre las herramientas que la aplicación le habilita.
+
+Las flechas punteadas describen otro ciclo, el del equipo que desarrolla la
+aplicación. Si la versión falla en las pruebas, el equipo identifica la causa,
+cambia el componente correspondiente y vuelve a evaluar. Los rombos indican
+decisiones. Se puede corregir un solo componente o combinar varias técnicas.
+La aprobación corresponde a la versión evaluada antes de desplegarla.
+
+2. Un ejemplo de principio a fin
+--------------------------------
+Un cliente pregunta «¿Todavía puedo devolver el pedido 123?». Supongamos que
+la política vigente concede 30 días desde la entrega y excluye productos
+personalizados. Para contestar hacen falta dos clases de evidencia.
+
+  • Regla general. La aplicación recupera el fragmento de la política que
+    indica el plazo y las excepciones.
+  • Hechos del pedido. Tras comprobar el acceso del cliente, consulta el
+    sistema de pedidos. El artículo es estándar y se entregó hace 18 días.
+
+La cadena comprueba las condiciones y pasa el resultado y el fragmento al
+modelo. Una salida esperada sería «Sí. Tu artículo es estándar y han pasado
+18 de los 30 días permitidos desde la entrega». Si la consulta del pedido
+falla, el sistema aún puede explicar la regla general, pero debe dejar
+pendiente la conclusión sobre ese pedido.
+
+3. Cuatro formas de corregir un fallo
+-------------------------------------
+INGENIERÍA DE PROMPTS | Cambiar las instrucciones o los ejemplos
+Escenario: el modelo recibe la política correcta y los datos del pedido,
+pero responde «sí» sin explicar el motivo. Prueba pedir una conclusión
+seguida del hecho del pedido y la regla que la justifica. Incluye un
+ejemplo de cómo responder cuando falte la fecha de entrega.
+Ventaja: permite probar un cambio pequeño y reversible sin entrenar.
+Desventaja: la redacción puede funcionar con unas preguntas y fallar con
+otras. Antes de usarla, comprueba que el modelo ya recibe los datos necesarios.
+
+RAG | Recuperar información antes de generar la respuesta
+Escenario: el asistente cita una política antigua. Con RAG (generación
+aumentada por recuperación), la aplicación busca pasajes pertinentes y los
+añade al prompt. La base vectorial del dibujo permite buscar por similitud
+de significado, por ejemplo relacionar «mandarlo de vuelta» con «devolución».
+Ventaja: permite actualizar la fuente y mostrar el pasaje de respaldo sin
+reentrenar el modelo. Desventaja: puede recuperar texto parecido que
+corresponda a otro país o a una versión anterior. Inspecciona primero qué
+fragmento llegó al prompt. Si era el correcto, comprueba cómo se utilizó.
+
+CADENAS Y AGENTES | Coordinar consultas, decisiones y herramientas
+Escenario: el asistente conoce la regla, pero calcula el plazo desde la compra.
+Una cadena puede consultar el pedido, leer la fecha de entrega y calcular los
+días con código. Su recorrido fijo facilita reproducir el error. Su límite
+es que una consulta nueva, como una incidencia de transporte, puede exigir
+otra ruta. Un agente resulta útil cuando la petición puede requerir distintas
+herramientas y la secuencia se descubre sobre la marcha. Esa flexibilidad
+añade latencia y hace más difícil anticipar cada recorrido. Revisa qué
+herramienta se llamó, con qué datos y qué devolvió antes de cambiar el prompt.
+
+AJUSTE FINO | Entrenar el modelo con ejemplos de la tarea
+Escenario: en miles de solicitudes hay que asignar una categoría estable,
+como «devolución» o «garantía». Si un buen prompt con ejemplos sigue
+confundiendo ambas, se puede ajustar un modelo compatible con solicitudes
+etiquetadas. Ventaja: puede mejorar la consistencia en una tarea repetitiva.
+Desventaja: preparar ejemplos representativos, entrenar y mantener versiones
+cuesta tiempo. Las etiquetas erróneas también se aprenden. Compara el modelo
+ajustado con el prompt original usando casos reservados para evaluación.
+Una política que cambia cada mes se mantiene mejor en una fuente consultable.
+
+4. Qué se prueba y cuándo desplegar
+-----------------------------------
+Define el resultado esperado antes de probar una mejora. Para el ejemplo,
+usa un pedido dentro del plazo, otro fuera, uno personalizado y uno sin fecha.
+En el límite del plazo, acuerda primero la regla exacta de cómputo con quien
+define la política. Para cada caso, comprueba la decisión, el pasaje citado
+y los datos usados. Una respuesta fluida puede llegar a la conclusión correcta
+por casualidad o apoyarse en una política equivocada.
+
+Ejecuta los mismos casos antes y después de cada cambio. Conserva los que
+ya pasaban para detectar retrocesos. Además de la calidad, mide la espera y
+el coste por consulta si condicionan el uso real. Despliega la versión que
+cumpla los criterios acordados. Una vez en uso, convierte los fallos
+observados en nuevos casos de prueba para la siguiente iteración.
+
+5. Repaso rápido: tapa la última columna y elige qué revisarías primero
+----------------------------------------------------------------------
+Observación                         Primera comprobación
+Los hechos son correctos, pero      Prompt: ¿se pidió la justificación?
+falta explicar la decisión.
+La respuesta cita otra política.    RAG: ¿qué versión se recuperó?
+La respuesta usa la fecha de pago.  Cadena: ¿qué campo devolvió la consulta?
+Se confunden categorías estables    Ajuste fino: ¿hay ejemplos etiquetados
+incluso con buenos ejemplos.        y casos independientes para medir mejora?
+
+Experimento mental: cambia solo la entrega de hace 18 días a hace 35.
+La política recuperada debería ser la misma y la decisión debería cambiar.
+Si ambas respuestas dicen «sí», sigue la fecha desde la consulta del pedido
+hasta la salida. El primer paso que pierda o use mal ese dato orienta la
+corrección.
