@@ -1,6 +1,22 @@
 LLM application development
 
-- Open development-cycle.png alongside development-cycle.txt to follow the application flow, the test before deployment and the feedback loop after a failed test. The guide presents English first and Spanish second and requires no setup.
-- Use the four practice cases to choose between prompt changes, retrieval, workflow changes and fine-tuning. Check the evidence available at the failing step before choosing a fix.
-- Compare a policy question with a question about a specific order. A policy passage can support the first answer. The second also requires current order data.
-- Open deployment-lifecycle.png alongside deployment-lifecycle.txt to study ideation, development and operations. Trace a failed rollout and decide whether the evidence points to an operational change, an application fix or a new model or data source.
+- Start with development-cycle.png and development-cycle.txt. Follow the
+  request path separately from the version's release gate and feedback loop.
+  The guide presents English first and Spanish second; no setup is required.
+- Choose the smallest change that addresses the failing step: prompt/examples
+  for instructions, direct authorized lookup for exact order facts, retrieval
+  for searchable source material, and code for deterministic checks. Compare a
+  fixed workflow with an agent only when dynamic tool choices could help.
+- Try the returns case with delivery 18, 30 and 35 days ago. Agree on the
+  exact deadline rule before scoring. Then remove the delivery date, switch
+  to an outdated policy, and use another account's order. Identify which
+  cases need a clarification, abstention or access denial instead of a guess.
+- Treat fine-tuning as an option for a measured, stable behavior gap; it is
+  not a source of current facts or permissions. Verify provider/model support
+  and compare against simpler baselines on a separate test set.
+- Open deployment-lifecycle.png with deployment-lifecycle.txt. Set a baseline
+  and release gates; compare staging, shadow and canary rollout; define who
+  pauses or rolls back. Track correctness, evidence, p95 latency, and full cost
+  per resolved case without logging private payloads by default.
+- Use the official docs and research references at the end of both guides.
+  Provider availability and recommended configuration can change.

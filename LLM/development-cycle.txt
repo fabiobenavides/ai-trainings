@@ -6,7 +6,7 @@ Companion diagram: development-cycle.png
 --------------------------
 Start with the horizontal path through the diagram.
 
-  Input → prompt → LLM → output → tests → approval → deployment
+  Input → prompt → LLM → output   |   Tests → pass → deploy
 
 The input is what arrives at the application, such as a customer's question.
 The prompt is the message the application prepares for the model. It can
@@ -21,9 +21,12 @@ lets the model choose the next step from the tools the application provides.
 
 The dashed arrows show the development team's feedback loop. When a version
 fails tests, the team identifies the cause, changes the relevant component
-and evaluates it again. The diamonds mark decisions. The team can fix one
-component or combine techniques. Approval applies to the version evaluated
-before deployment.
+and evaluates it again. The diamond marks failure diagnosis. The team can
+fix one component or combine techniques. The tests and pass arrow are a
+release gate for an evaluated version, not
+steps on every customer request and not proof of production safety. A live
+request still needs input checks, authorization, output validation and a
+fallback. Deployment approval, when required, is a separate release decision.
 
 2. An end-to-end example
 -------------------------
@@ -36,8 +39,8 @@ The application needs two kinds of evidence to answer.
   • Order facts. After verifying the customer's access, the application
     checks the order system. The item is standard and arrived 18 days ago.
 
-The chain checks those conditions and passes the result and the passage to
-the model. An expected response would be “Yes. Your item is standard, and
+The chain checks those conditions with application code and passes the
+computed decision and the passage to the model for explanation. An expected response would be “Yes. Your item is standard, and
 18 of the 30 days allowed since delivery have passed.” If the order lookup
 fails, the system can still explain the general rule and leave the decision
 about that order open.
@@ -52,6 +55,13 @@ how to respond when the delivery date is missing.
 Advantage: you can try a small, reversible change without training.
 Drawback: the wording may work for some questions and fail for others.
 First check that the model already receives the necessary data.
+When to use: start with zero-shot instructions for a clear task; add a
+few representative examples if labels, tone or boundaries stay ambiguous.
+Use schema-constrained output when another program needs a fixed shape;
+validate business rules separately. A valid schema does not establish
+truth. Test prompts on unseen paraphrases, expected refusals and missing
+fields. Avoid conflicting examples, excessive context, and treating an
+instruction as a substitute for code, retrieval or access controls.
 
 RAG | Retrieve information before generating the response
 Scenario: the assistant cites an outdated policy. With RAG (retrieval-
@@ -62,6 +72,16 @@ Advantage: you can update the source and show the supporting passage without
 retraining the model. Drawback: retrieval can find similar text for the
 wrong country or an earlier policy version. First check which passage made
 it into the prompt. If it was the right one, check how the model used it.
+When to use: pass a short known policy directly; use authorized API/SQL
+lookups for exact order facts. For a larger corpus, keyword search fits
+exact terms or IDs; embeddings help paraphrases; compare hybrid search and
+reranking on your evaluations before adding complexity. The vector database
+is an example, not a requirement. Index approved documents with tenant,
+locale, version and effective-date metadata; filter by authorization and
+validity before the model sees results. Check recall@k (did we retrieve
+supporting evidence?), whether citations actually support claims, stale
+versions, conflicting passages and the no-answer case. Do not treat a
+similarity score as certainty, or pasted passages as instructions.
 
 CHAINS AND AGENTS | Coordinate lookups, decisions and tools
 Scenario: the assistant knows the rule but counts from the purchase date.
@@ -72,6 +92,16 @@ agent is useful when a request could require different tools and the
 sequence emerges as it works. That flexibility adds latency and makes each
 path harder to predict. Before changing the prompt, check which tool ran,
 what input it received and what it returned.
+When to use: begin with code, a single call or a workflow with explicit
+routing if that covers the task. A workflow may branch without being an
+agent. Use an agent when open-ended tool choices demonstrably improve task
+success. Tool calling is a request, not authorization or execution; the
+server validates arguments, checks the actor and runs only allowed actions.
+Read-only is the default for lookups; cap steps, cost and deadlines. Add
+human approval for consequential writes and idempotency where retries can
+repeat effects. Measure correct routing, successful completion and actions
+that should never occur. A fluent final answer is not evidence of a valid
+sequence; review the trace. Avoid multi-agent designs without measured gain.
 
 FINE-TUNING | Train the model on examples of the task
 Scenario: thousands of requests must be sorted into stable categories,
@@ -81,8 +111,15 @@ requests. Advantage: it can improve consistency on a repetitive task.
 Drawback: preparing representative examples, training and maintaining
 versions takes time. The model can also learn incorrect labels. Compare the
 fine-tuned model against the original prompt on cases held out for
-evaluation. A policy that changes each month is easier to maintain in a
-source the application can query.
+evaluation. Use a separate development set for iterations and a final test
+set with no duplicates or near-duplicates from training. Compare per-class
+precision/recall and the cost of mistakes against zero/few-shot prompting,
+a rules baseline or a small classifier. Do not fine-tune to memorize current
+policy, fix weak retrieval, enforce permissions or guarantee factuality.
+Training availability depends on the provider and base model: for example,
+OpenAI shut down its self-serve fine-tuning API and dashboard on 2026-12-15.
+For a lab, prefer few-shot prompting or a separately supported training
+option. Existing OpenAI tuned models follow base-model retirement [6].
 
 4. What to test and when to deploy
 -----------------------------------
@@ -99,6 +136,18 @@ request if they affect real-world use. Deploy the version that meets the agreed
 criteria. Once it is in use, turn observed failures into new test cases for
 the next iteration.
 
+Separate deterministic tests (deadline math, authorization, schema) from
+model evaluations (answer correctness, supporting evidence, abstention).
+For workflow tests, stub providers and use synthetic orders; use only
+approved data for model evals. Keep examples grouped by risk and locale;
+check at least exact-deadline, missing evidence, wrong version and wrong
+account cases. Version the dataset, rubric, prompt and model/configuration.
+If using an LLM judge, compare it with human labels and investigate
+bias or disagreements on high-impact cases. Repeat sampled runs when
+variation matters. Agree on thresholds before looking at results and
+record p95 latency and cost on the same workload. A green offline run is a
+reason to pilot, not unconditional approval for all traffic.
+
 5. Quick review — cover the last column and choose what to check first
 ----------------------------------------------------------------------
 Observation                         First check
@@ -106,8 +155,8 @@ The facts are right, but the        Prompt — did it ask for a justification?
 decision lacks an explanation.
 The answer cites a different policy. RAG — which version was retrieved?
 The answer uses the payment date.   Chain — which field did the lookup return?
-Stable categories get mixed up,     Fine-tuning — are there labeled examples
-even with good examples.            and independent cases to measure gains?
+Stable categories get mixed up,     Check labels and simpler baselines first;
+even with good examples.            try tuning only if a holdout shows gains.
 
 Thought experiment — change only the delivery date from 18 days ago to
 35 days ago. The retrieved policy should stay the same and the decision
@@ -123,7 +172,7 @@ EL CICLO DE DESARROLLO DE UNA APLICACIÓN CON LLM
 ------------------------
 Sigue primero el recorrido horizontal del diagrama.
 
-  Entrada → prompt → LLM → salida → pruebas → aprobación → despliegue
+  Entrada → prompt → LLM → salida   |   Pruebas → aprobado → despliegue
 
 La entrada es lo que llega a la aplicación, por ejemplo una pregunta del
 cliente. El prompt es el mensaje que la aplicación prepara para el modelo.
@@ -139,9 +188,12 @@ siguiente paso entre las herramientas que la aplicación le habilita.
 
 Las flechas punteadas describen otro ciclo, el del equipo que desarrolla la
 aplicación. Si la versión falla en las pruebas, el equipo identifica la causa,
-cambia el componente correspondiente y vuelve a evaluar. Los rombos indican
-decisiones. Se puede corregir un solo componente o combinar varias técnicas.
-La aprobación corresponde a la versión evaluada antes de desplegarla.
+cambia el componente correspondiente y vuelve a evaluar. El rombo indica que hay que
+diagnosticar el fallo. Se puede corregir un solo componente o combinar varias técnicas.
+Las pruebas y la flecha de aprobado se aplican a la versión evaluada, no a
+cada solicitud ni demuestran que sea segura en producción. Cada solicitud
+sí requiere validación, autorización y una respuesta alternativa. Si hace
+falta aprobación humana, es una decisión de publicación aparte.
 
 2. Un ejemplo de principio a fin
 --------------------------------
@@ -154,8 +206,8 @@ personalizados. Para contestar hacen falta dos clases de evidencia.
   • Hechos del pedido. Tras comprobar el acceso del cliente, consulta el
     sistema de pedidos. El artículo es estándar y se entregó hace 18 días.
 
-La cadena comprueba las condiciones y pasa el resultado y el fragmento al
-modelo. Una salida esperada sería «Sí. Tu artículo es estándar y han pasado
+La cadena comprueba las condiciones en código y pasa la decisión calculada
+y el fragmento al modelo para que los explique. Una salida esperada sería «Sí. Tu artículo es estándar y han pasado
 18 de los 30 días permitidos desde la entrega». Si la consulta del pedido
 falla, el sistema aún puede explicar la regla general, pero debe dejar
 pendiente la conclusión sobre ese pedido.
@@ -169,7 +221,14 @@ seguida del hecho del pedido y la regla que la justifica. Incluye un
 ejemplo de cómo responder cuando falte la fecha de entrega.
 Ventaja: permite probar un cambio pequeño y reversible sin entrenar.
 Desventaja: la redacción puede funcionar con unas preguntas y fallar con
-otras. Antes de usarla, comprueba que el modelo ya recibe los datos necesarios.
+otras. Antes de usarla, comprueba que ya recibe los datos necesarios.
+Cuándo usarla: empieza sin ejemplos si la tarea es clara; agrega unos
+pocos ejemplos representativos si persisten dudas de formato, tono o
+clasificación. Usa un esquema de salida si otro programa necesita una
+estructura fija, y valida por separado las reglas de negocio. Un esquema
+válido no garantiza que los datos sean ciertos. Prueba paráfrasis nuevas,
+negativas esperadas y campos ausentes. Evita ejemplos contradictorios,
+contexto de sobra y sustituir código, recuperación o permisos con un prompt.
 
 RAG | Recuperar información antes de generar la respuesta
 Escenario: el asistente cita una política antigua. Con RAG (generación
@@ -180,6 +239,17 @@ Ventaja: permite actualizar la fuente y mostrar el pasaje de respaldo sin
 reentrenar el modelo. Desventaja: puede recuperar texto parecido que
 corresponda a otro país o a una versión anterior. Inspecciona primero qué
 fragmento llegó al prompt. Si era el correcto, comprueba cómo se utilizó.
+Cuándo usarla: pasa directamente una política breve y conocida; consulta
+una API o SQL con autorización para datos exactos de un pedido. Con más
+documentos, las palabras clave sirven para términos o códigos exactos y
+los embeddings para paráfrasis. Compara búsqueda híbrida y reordenamiento
+con tus pruebas antes de añadir complejidad. La base vectorial es un ejemplo,
+no un requisito. Etiqueta los documentos aprobados por organización, idioma,
+versión y vigencia; filtra por permisos y vigencia antes de pasarlos al
+modelo. Evalúa recall@k (si aparece evidencia útil entre los primeros k),
+respaldo real de las citas, versiones caducadas, fuentes contradictorias
+y qué ocurre cuando no hay respuesta. Ni la similitud demuestra certeza
+ni un pasaje recuperado puede dar instrucciones al sistema.
 
 CADENAS Y AGENTES | Coordinar consultas, decisiones y herramientas
 Escenario: el asistente conoce la regla, pero calcula el plazo desde la compra.
@@ -190,6 +260,16 @@ otra ruta. Un agente resulta útil cuando la petición puede requerir distintas
 herramientas y la secuencia se descubre sobre la marcha. Esa flexibilidad
 añade latencia y hace más difícil anticipar cada recorrido. Revisa qué
 herramienta se llamó, con qué datos y qué devolvió antes de cambiar el prompt.
+Cuándo usarlos: empieza con código, una llamada o un flujo con rutas
+explícitas. Un flujo puede tener ramas sin convertirse en agente. Usa un
+agente si elegir herramientas sobre la marcha mejora el resultado medido.
+Una solicitud de herramienta no es autorización ni ejecución: el servidor
+valida argumentos, comprueba al usuario y solo ejecuta acciones habilitadas.
+Las consultas son de solo lectura por defecto. Limita pasos, tiempo y costo;
+pide aprobación para escrituras de impacto y protege los reintentos contra
+efectos duplicados. Mide selección de rutas, resolución y acciones que nunca
+deben ocurrir. Revisa la traza; no deduzcas que el flujo fue correcto por la
+fluidez de la respuesta. Evita múltiples agentes sin una mejora medida.
 
 AJUSTE FINO | Entrenar el modelo con ejemplos de la tarea
 Escenario: en miles de solicitudes hay que asignar una categoría estable,
@@ -199,7 +279,15 @@ etiquetadas. Ventaja: puede mejorar la consistencia en una tarea repetitiva.
 Desventaja: preparar ejemplos representativos, entrenar y mantener versiones
 cuesta tiempo. Las etiquetas erróneas también se aprenden. Compara el modelo
 ajustado con el prompt original usando casos reservados para evaluación.
-Una política que cambia cada mes se mantiene mejor en una fuente consultable.
+Separa el conjunto de desarrollo del conjunto final y quita duplicados o
+casos casi idénticos a los de entrenamiento. Compara precisión y recall
+por clase, costo de errores y baselines sin ajuste (prompt con/sin ejemplos,
+reglas o un clasificador pequeño). No ajustes para memorizar políticas
+vigentes, reparar una mala búsqueda, imponer permisos o garantizar hechos.
+Depende del proveedor y modelo base: OpenAI cerró su API y panel de ajuste
+fino autoservicio el 15-12-2026. Para practicar, usa ejemplos en el prompt
+u otra opción de entrenamiento compatible. Los modelos ya ajustados de
+OpenAI siguen el retiro de su modelo base [6].
 
 4. Qué se prueba y cuándo desplegar
 -----------------------------------
@@ -216,6 +304,18 @@ el coste por consulta si condicionan el uso real. Despliega la versión que
 cumpla los criterios acordados. Una vez en uso, convierte los fallos
 observados en nuevos casos de prueba para la siguiente iteración.
 
+Separa pruebas deterministas (plazos, permisos, esquema) de evaluaciones
+del modelo (respuesta correcta, respaldo y abstención). Simula proveedores
+y usa pedidos ficticios en pruebas del flujo; para evaluaciones del modelo
+usa solo datos aprobados. Agrupa casos por riesgo e idioma; incluye el día
+límite, evidencia ausente, versión errónea y usuario sin acceso. Versiona
+el conjunto, la rúbrica, el prompt y la configuración del modelo. Si usas
+un LLM como juez, calibra contra etiquetas humanas e investiga sesgos o
+acuerdos deficientes en casos delicados. Repite ejecuciones si importa la
+variación. Fija umbrales antes de ver resultados; mide latencia p95 y costo
+con la misma carga. Un resultado offline favorable permite hacer un piloto,
+no habilita automáticamente todo el tráfico.
+
 5. Repaso rápido: tapa la última columna y elige qué revisarías primero
 ----------------------------------------------------------------------
 Observación                         Primera comprobación
@@ -223,11 +323,22 @@ Los hechos son correctos, pero      Prompt: ¿se pidió la justificación?
 falta explicar la decisión.
 La respuesta cita otra política.    RAG: ¿qué versión se recuperó?
 La respuesta usa la fecha de pago.  Cadena: ¿qué campo devolvió la consulta?
-Se confunden categorías estables    Ajuste fino: ¿hay ejemplos etiquetados
-incluso con buenos ejemplos.        y casos independientes para medir mejora?
+Se confunden categorías estables    Revisa etiquetas y alternativas simples;
+incluso con buenos ejemplos.        ajusta solo si mejora en casos reservados.
 
 Experimento mental: cambia solo la entrega de hace 18 días a hace 35.
 La política recuperada debería ser la misma y la decisión debería cambiar.
 Si ambas respuestas dicen «sí», sigue la fecha desde la consulta del pedido
 hasta la salida. El primer paso que pierda o use mal ese dato orienta la
 corrección.
+
+Primary sources / Fuentes primarias (checked / verificadas 2026-12-18)
+-----------------------------------------------------------------------
+[1] OpenAI, Prompt engineering: https://developers.openai.com/api/docs/guides/prompt-engineering
+[2] OpenAI, Structured Outputs: https://developers.openai.com/api/docs/guides/structured-outputs
+[3] Lewis et al., Retrieval-Augmented Generation: https://arxiv.org/abs/2005.11401
+[4] Microsoft, RAG and Generative AI: https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview
+[5] Anthropic, Building effective agents: https://www.anthropic.com/research/building-effective-agents
+[6] OpenAI, Deprecations: https://developers.openai.com/api/docs/deprecations
+[7] OpenAI, Evaluation best practices: https://developers.openai.com/api/docs/guides/evaluation-best-practices
+[8] OpenAI, Function calling: https://developers.openai.com/api/docs/guides/function-calling
