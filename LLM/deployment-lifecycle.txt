@@ -28,6 +28,14 @@ some questions for evaluation. Realistic examples reveal missing information
 early, but collecting and maintaining them takes work. If there is no reliable
 delivery date, narrow the scope to explaining the policy until that gap is fixed.
 
+Use an authoritative owner and a version/effective date for policies;
+keep structured transactional facts in the source of record. Start with
+synthetic orders and reviewed examples; use real samples only when permitted
+and minimized. Split development and final evaluations by customer, source
+or time if examples are correlated. Randomly splitting near-duplicates can
+overstate quality. Keep separate sets for training if you fine-tune; log data
+provenance, label disagreements and gaps in language or edge coverage.
+
 Base model selection
 Compare candidate models on the same small set of realistic cases. Check
 answer quality, supported languages, tool calling, response time, cost and
@@ -36,6 +44,17 @@ serve straightforward requests quickly and cheaply. A stronger model may
 handle ambiguous phrasing more consistently at higher cost. For the return
 assistant, test whether each candidate can request the correct lookup when
 the user supplies an order number and ask for it when it is missing.
+
+Include a no-LLM baseline (rules or templates) when the task is predictable.
+Compare on quality per language and case type, tool/schema behavior,
+context limits, p50/p95 end-to-end latency, throughput/rate limits and total
+cost per resolved case. Compare the same fixtures and load; record exact
+versions and configuration, and check provider retention, residency,
+licensing, quotas and retirement policies. Hosted APIs reduce infrastructure
+work but add provider dependencies and governance constraints; self-hosting
+offers more control but transfers capacity, reliability and patching work
+to you. Pick the least complex option that passes the gates; do not select
+a model by parameter count, a generic ranking or a single demo.
 
 2. DEVELOPMENT — Build the workflow and evaluate it
 ---------------------------------------------------
@@ -49,6 +68,11 @@ the lookup failed. Prompts are quick to revise. Their effect can vary across
 questions and model versions. Test paraphrases and incomplete inputs after
 each revision.
 
+Start with clear instructions and required evidence before adding examples.
+If the consumer needs JSON, use a supported schema and validate values in
+code. Version prompts and compare a minimal prompt to a few-shot one on
+held-out cases and token use. Do not use prompts to enforce permissions.
+
 Chains and agents
 A chain specifies the sequence. For a return, it can verify access, retrieve
 the policy, read the order and calculate the deadline with code. An agent
@@ -56,6 +80,12 @@ can choose among permitted tools when the sequence depends on the request,
 such as a message combining a return and a missing shipment. A chain is
 easier to reproduce and test. An agent offers flexibility but can add calls,
 latency and paths that need testing.
+
+Prefer a coded workflow for known routes and definitive policy decisions.
+Use an agent only if dynamic choices improve outcomes enough to justify
+variability. Keep server-side permission checks, small tool scopes and
+step/time budgets whichever approach you choose. Test expected tool calls
+and failures before connecting anything with side effects.
 
 RAG versus fine-tuning
 RAG (retrieval-augmented generation) retrieves relevant source passages as
@@ -68,6 +98,14 @@ It needs representative labeled examples and independent evaluation. An
 application can use both techniques and can query the order system directly
 for current order facts.
 
+Use simple contextual input for a short, known document; retrieve when
+a larger or changing corpus must be searched, with version and permission
+filters. Read live order facts directly from the authorized service. Fine-
+tune only a supported model for a measured behavior gap after a prompt
+baseline; it is not a factual database or an access control. Compare
+retrieval recall and answer grounding separately from tuned-task quality.
+See development-cycle.txt for decision examples and provider availability.
+
 Testing
 Check the final answer and the steps that produce it. Use cases within and
 outside the return window, at the exact deadline, with missing dates and
@@ -75,6 +113,14 @@ with an order the requester cannot access. Check the policy version, lookup
 result, decision and response time. Run the same cases before releasing a
 change to catch regressions. Tests catch known failure modes early. Live
 traffic can still expose combinations the test cases missed.
+
+Use three layers: unit/integration tests with stubbed services, offline model
+evals on representative cases, and a controlled production pilot. Include
+timeouts, null data, permission boundaries and abstention when the facts
+are missing. Grade correctness and evidence separately from style. Freeze
+the rubric and release thresholds in advance; sample regressions per
+language/risk instead of trusting an overall average. Do not promote from
+a demo, a single lucky model run or an uncalibrated automated judge.
 
 3. OPERATIONS — Release, observe and maintain the application
 -------------------------------------------------------------
@@ -89,6 +135,15 @@ expanding. A staged release limits the impact of defects but takes longer.
 Keep the previous working version available so the team can roll back when
 a rollout crosses a threshold.
 
+Test in staging with synthetic fixtures first. Shadow traffic only when
+authorized, without taking side effects; it measures candidate behavior,
+not how users react. Use a canary with a control for real user behavior, or
+a small opt-in cohort for an early pilot. At low volumes choose a meaningful
+evaluation window and supplement with sampled review. Define who pauses the
+release, rollback triggers and how to disable model-driven actions. Version
+retrieval/index configuration with the release and rehearse rollback:
+reverting code alone may leave a newer index or model active.
+
 Monitoring and observability
 Monitoring tells you a measure changed, such as the share of order lookups
 that time out. Observability helps explain the change using signals from
@@ -99,12 +154,31 @@ Measurements help narrow the cause. Answer quality can also require sampling
 or human review because an incorrect decision may generate a successful
 technical response.
 
+Correlate request, retrieval and tool spans by trace ID; record version,
+duration, status, token counts and operational counters. Use alerts for
+error rate, p95 latency and timeouts; add sampled accuracy, citation and
+abstention checks to detect quality drift even when HTTP status is 200.
+Redact by default. Full prompts, retrieved text, arguments and responses
+may contain sensitive data; do not turn on raw payload capture globally.
+Use access controls, retention limits and sampling to balance diagnostic
+value against privacy and telemetry cost.
+
 Cost management
 Track spend per request and per resolved case. Count model input and output,
 repeat calls, retrieval and tool use. If costs rise, check whether long policy
 passages or repeated order lookups explain the increase. Shorter context or
 a smaller model for simple requests can lower spend. Verify that the change
 still meets quality targets and handles edge cases.
+
+Count retries, embedding/index updates, caching, infrastructure and
+human escalations when comparing options. Start with shorter necessary
+context, bounded output/tool loops or a cheaper model for low-risk cases.
+Cache only when data scope and freshness allow it; do not share user- or
+tenant-specific results across access boundaries. Batching suits workloads
+that tolerate delay; streaming can improve time to first visible output
+without guaranteeing a faster or cheaper full response. Compare quality,
+p95 latency and dollars per resolved case before and after; avoid optimizing
+only token prices or counting failed cases as solved.
 
 Governance and security
 Define who owns the service, approves releases, can access records and handles
@@ -113,6 +187,15 @@ before retrieving customer data. Decide what can be logged and how long it
 can be kept. Test that a user request or retrieved passage cannot override
 these controls. The checks add maintenance work and make it possible to
 review who changed the system and how it handled sensitive information.
+
+Map sensitive data and vendor handling; use least privilege, server-side
+authorization and human approval for consequential actions. Treat user
+inputs, retrieved documents and tool results as untrusted data. Validate
+what leaves the model and enforce retention and deletion independently.
+Test that a request cannot read another account's order or initiate a
+refund without approval. Record release ownership, approvals, audit
+events, incident contacts and a disable switch. Do not rely on prompts,
+content filters or a provider security claim as the only control.
 
 4. REVIEW — Follow the evidence across phases
 ----------------------------------------------
@@ -159,6 +242,14 @@ Los ejemplos realistas revelan carencias pronto, pero reunirlos y mantenerlos
 requiere trabajo. Si no hay una fecha de entrega fiable, limita el alcance a
 explicar la política hasta resolver esa carencia.
 
+Define una fuente oficial y registra dueño, versión y vigencia de la
+política; deja los datos transaccionales en el sistema de origen. Empieza
+con pedidos ficticios y casos revisados; usa muestras reales solo si están
+autorizadas y minimizadas. Separa desarrollo y evaluación final por cliente,
+fuente o fecha si hay correlación. Repartir duplicados al azar infla los
+resultados. Si entrenas, reserva datos aparte y registra procedencia,
+desacuerdos de etiquetado y huecos por idioma o caso límite.
+
 Selección del modelo base
 Compara los modelos candidatos con el mismo conjunto pequeño de casos
 realistas. Revisa la calidad, los idiomas, las llamadas a herramientas, el
@@ -168,6 +259,16 @@ y a bajo coste. Uno más capaz puede manejar frases ambiguas con mayor
 consistencia a un coste superior. En el ejemplo, prueba si cada modelo pide
 la consulta correcta al recibir el número de pedido y solicita ese número
 cuando falta.
+
+Incluye un baseline sin LLM (reglas o plantillas) si la tarea es predecible.
+Compara calidad por idioma y caso, herramientas/esquema, límites de contexto,
+latencia p50/p95 de punta a punta, capacidad y costo por caso resuelto. Usa
+los mismos casos y carga. Registra versión y configuración; verifica
+retención de datos, residencia, licencias, cuotas y fechas de retiro. Una
+API alojada reduce la infraestructura propia, pero trae dependencia del
+proveedor y condiciones de gobernanza. Alojar por tu cuenta da más control
+a cambio de capacidad, disponibilidad y parches. Elige la opción más simple
+que pase los criterios, no solo por tamaño, ranking genérico o una demo.
 
 2. DESARROLLO — Construir el flujo y evaluarlo
 ----------------------------------------------
@@ -181,6 +282,12 @@ falló la consulta. Los prompts se pueden revisar rápido. Su efecto puede
 variar según la pregunta o la versión del modelo. Prueba distintas formas
 de preguntar y entradas incompletas después de cada revisión.
 
+Empieza con instrucciones claras y evidencia requerida antes de sumar
+ejemplos. Si otro programa consume JSON, usa un esquema compatible y valida
+los valores con código. Versiona los prompts y compara uno mínimo con uno
+con ejemplos en casos reservados y consumo de tokens. No uses el prompt
+como mecanismo de permisos.
+
 Cadenas y agentes
 Una cadena fija la secuencia. Para una devolución, puede verificar el acceso,
 recuperar la política, leer el pedido y calcular el plazo con código. Un
@@ -189,6 +296,12 @@ depende de la solicitud, por ejemplo si un mensaje combina una devolución
 y un envío perdido. Una cadena es más fácil de reproducir y probar. Un
 agente aporta flexibilidad, pero puede añadir llamadas, tiempo de respuesta
 y rutas que requieren pruebas.
+
+Prefiere un flujo en código para rutas conocidas y decisiones que puedan
+expresarse como reglas. Usa un agente solo si la flexibilidad mejora los
+resultados lo suficiente para justificar la variación. En ambos casos,
+comprueba permisos en el servidor, delimita herramientas y limita pasos y
+tiempo. Prueba llamadas correctas y fallos antes de permitir efectos reales.
 
 RAG frente a ajuste fino
 RAG (generación aumentada por recuperación) obtiene fragmentos pertinentes
@@ -202,6 +315,15 @@ representativos y una evaluación independiente. La aplicación puede
 combinar ambas técnicas y consultar directamente el sistema de pedidos
 para conocer los datos actuales.
 
+Incluye una política breve y conocida directamente; recupera documentos si
+necesitas buscar en un conjunto grande o variable, filtrando por permisos
+y vigencia. Consulta los datos actuales del pedido en el servicio autorizado.
+Ajusta un modelo compatible solo ante un problema de comportamiento medido
+frente a un prompt base; no es una base de datos ni un control de acceso.
+Evalúa por separado la recuperación, el respaldo de las respuestas y el
+rendimiento de la tarea ajustada. Consulta development-cycle.txt para más
+criterios y la disponibilidad según proveedor.
+
 Pruebas
 Comprueba la respuesta final y los pasos que la producen. Prueba pedidos
 dentro y fuera del plazo, en el día límite, sin fecha y sin acceso para quien
@@ -210,6 +332,14 @@ consulta, la decisión y el tiempo de respuesta. Ejecuta los mismos casos
 antes de publicar un cambio para detectar regresiones. Las pruebas detectan
 fallos conocidos temprano. El tráfico real aún puede revelar combinaciones
 que quedaron fuera de los casos evaluados.
+
+Usa tres capas: pruebas unitarias y de integración con servicios simulados,
+evaluaciones del modelo con casos representativos y un piloto controlado.
+Incluye tiempos de espera agotados, datos ausentes, límites de acceso y
+abstención si faltan hechos. Evalúa exactitud y respaldo aparte del estilo.
+Fija rúbrica y umbrales antes de medir, y revisa regresiones por idioma y
+riesgo. No publiques solo por una demo, una ejecución afortunada o un juez
+automático sin calibrar.
 
 3. OPERACIÓN — Publicar, observar y mantener la aplicación
 ----------------------------------------------------------
@@ -226,6 +356,15 @@ gradual limita el impacto de los defectos, aunque toma más tiempo. Conserva
 la versión anterior que funcionaba para poder volver a ella si se supera un
 umbral.
 
+Prueba primero en preproducción con datos ficticios. Replica tráfico en
+sombra solo si está autorizado y sin ejecutar efectos: mide al candidato,
+no la reacción de los usuarios. Usa un canary con grupo de control para
+observar usuarios reales, o un piloto voluntario pequeño. Con poco tráfico,
+elige una ventana suficiente y añade revisión manual. Define responsable,
+umbrales de pausa y reversión, y cómo deshabilitar acciones. Versiona el
+índice y la recuperación con el despliegue y ensaya la reversión: volver al
+código anterior no revierte automáticamente el modelo o el índice.
+
 Monitorización y observabilidad
 La monitorización avisa si cambia una medida, como el porcentaje de consultas
 de pedidos que agotan el tiempo de espera. La observabilidad ayuda a explicar
@@ -236,6 +375,14 @@ para diagnosticar. Las mediciones ayudan a acotar la causa. La calidad de las
 respuestas también puede requerir muestreo o revisión humana, porque una
 decisión incorrecta puede aparecer como una respuesta técnicamente exitosa.
 
+Correlaciona solicitud, recuperación y herramientas por ID de traza. Guarda
+versiones, duración, estado y conteo de tokens. Alerta por errores, latencia
+p95 y tiempos de espera; muestrea precisión, citas y abstenciones para
+detectar degradación aunque HTTP responda 200. Enmascara por defecto:
+prompts, fragmentos, argumentos y respuestas pueden contener datos
+sensibles. No actives la captura completa global. Controla acceso,
+retención y muestreo para equilibrar diagnóstico, privacidad y costo.
+
 Gestión de costes
 Mide el gasto por solicitud y por caso resuelto. Cuenta la entrada y salida
 del modelo, las llamadas repetidas, la recuperación y el uso de herramientas.
@@ -243,6 +390,16 @@ Si el coste sube, comprueba si aumentó la longitud de los fragmentos o se
 repiten las consultas de pedidos. Reducir el contexto o usar un modelo más
 pequeño en solicitudes sencillas puede bajar el gasto. Verifica que el
 cambio cumple los criterios de calidad y conserva los casos límite.
+
+Incluye reintentos, embeddings, actualización del índice, caché,
+infraestructura y escalamiento humano al comparar alternativas. Empieza
+acotando contexto, salida y número de llamadas, o usa un modelo más barato
+para casos de bajo riesgo. Usa caché solo cuando lo permitan permisos y
+vigencia; no compartas resultados privados entre usuarios u organizaciones.
+Los lotes sirven si la tarea tolera demoras. Mostrar texto conforme sale
+puede mejorar el tiempo hasta la primera respuesta visible sin garantizar
+menor tiempo total ni costo. Compara calidad, p95 y costo por caso resuelto;
+no optimices solo el precio por token ni cuentes fallos como resueltos.
 
 Gobernanza y seguridad
 Define quién responde por el servicio, quién aprueba cambios, quién puede ver
@@ -254,6 +411,16 @@ puedan anular esos controles. Las comprobaciones añaden trabajo de
 mantenimiento y permiten revisar quién cambió el sistema y cómo manejó
 información sensible.
 
+Identifica los datos sensibles y cómo los trata cada proveedor; aplica
+mínimo privilegio, autorización en servidor y aprobación humana para
+acciones de impacto. Trata entradas, documentos recuperados y resultados
+de herramientas como datos no confiables. Valida las salidas y aplica
+retención y borrado de forma independiente. Prueba que no se pueda leer el
+pedido de otra cuenta ni iniciar un reembolso sin aprobación. Registra
+responsables, aprobaciones, eventos de auditoría, contactos de incidentes y
+un mecanismo de desactivación. No dependas de prompts, filtros ni una
+afirmación del proveedor como único control.
+
 4. REPASO — Seguir la evidencia entre fases
 --------------------------------------------
 Tras un despliegue piloto, algunas respuestas citan una política vencida.
@@ -264,3 +431,14 @@ vuelve a desarrollo para probar filtros por versión. Si nadie puede
 identificar la fuente oficial, vuelve a ideación para definir quién es
 responsable y cómo se accede a ella. Convierte el fallo observado en un caso
 de evaluación y vuelve a ejecutarlo antes de ampliar el despliegue.
+
+Primary sources / Fuentes primarias (checked / verificadas 2026-12-18)
+-----------------------------------------------------------------------
+- OpenAI, Model optimization: https://developers.openai.com/api/docs/guides/model-optimization
+- OpenAI, Evaluation best practices: https://developers.openai.com/api/docs/guides/evaluation-best-practices
+- Anthropic, Building effective agents: https://www.anthropic.com/research/building-effective-agents
+- Microsoft, RAG and Generative AI: https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview
+- Google SRE, Canarying releases: https://sre.google/workbook/canarying-releases/
+- OpenTelemetry, GenAI semantic conventions: https://github.com/open-telemetry/semantic-conventions-genai
+- OpenAI, Latency optimization: https://developers.openai.com/api/docs/guides/latency-optimization
+- NIST, Generative AI Profile: https://doi.org/10.6028/NIST.AI.600-1
