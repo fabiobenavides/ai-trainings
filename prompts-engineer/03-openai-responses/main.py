@@ -27,13 +27,17 @@ def read_text(response: Response) -> str:
     return response.output_text
 
 
-def generate_text(client: OpenAI, model: str, prompt: str) -> None:
-    response = client.responses.create(
+def request_text(client: OpenAI, model: str, prompt: str) -> Response:
+    return client.responses.create(
         model=model,
         instructions="Use plain English for a beginner.",
         input=prompt,
         store=False,
     )
+
+
+def generate_text(client: OpenAI, model: str, prompt: str) -> None:
+    response = request_text(client, model, prompt)
     print(read_text(response))
     print(f"Response ID: {response.id}")
     if response.usage:
@@ -88,6 +92,20 @@ def extract_ticket(client: OpenAI, model: str) -> None:
     print(json.dumps(ticket, indent=2))
 
 
+def inspect_response(client: OpenAI, model: str, prompt: str) -> None:
+    response = request_text(client, model, prompt)
+
+    if response.usage is None:
+        print("Output tokens: unavailable")
+    else:
+        print(f"Output tokens: {response.usage.output_tokens}")
+    print(f"Response ID: {response.id}")
+
+    for position, item in enumerate(response.output, start=1):
+        print(f"Output item {position} ({item.type})")
+        print(item.to_json(indent=2))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     exercises = parser.add_subparsers(dest="exercise", required=True)
@@ -95,6 +113,8 @@ def main() -> None:
     text_exercise.add_argument("--prompt", default=DEFAULT_PROMPT, help="Input to send.")
     exercises.add_parser("conversation", help="Link two turns using a response ID.")
     exercises.add_parser("structured", help="Extract a support ticket as JSON.")
+    inspect_exercise = exercises.add_parser("inspect", help="Inspect each response output item.")
+    inspect_exercise.add_argument("--prompt", default=DEFAULT_PROMPT, help="Input to send.")
     args = parser.parse_args()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -108,6 +128,8 @@ def main() -> None:
                 generate_text(client, model, args.prompt)
             elif args.exercise == "conversation":
                 continue_conversation(client, model)
+            elif args.exercise == "inspect":
+                inspect_response(client, model, args.prompt)
             else:
                 extract_ticket(client, model)
     except APIStatusError as error:

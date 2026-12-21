@@ -44,6 +44,18 @@ uv run python main.py structured
 
 Read the strict JSON Schema in `text.format`. Check that the output parses as an object with a `category` of `billing` and a `summary` mentioning the duplicate charge and refund request. Change `SUPPORT_TICKET` to describe an error when uploading a file and check whether the category changes to `technical`. Review the summary against the original input. The schema constrains the fields and category values, while the model determines the classification and wording. [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs)
 
+## Exercise 4 · Inspect the response object
+
+```powershell
+uv run python main.py inspect --prompt "Explain HTTP 404 in one sentence."
+```
+
+1. Read `response.usage.output_tokens` to get the API's output token count. If `response.usage` is absent, the script prints `unavailable`.
+2. Read `response.id` to identify this response. Run the command twice and compare the IDs.
+3. Iterate over `response.output` in order. The script prints each item's index and type, then serializes it as indented JSON with `item.to_json(indent=2)`. In a `message` item, find the `content` array and its `output_text` entry.
+
+Run the `text` exercise with the same prompt and compare how it presents the reply. `response.output_text` combines text from the response, while `response.output` exposes the individual items and their nested fields. Item types and order can vary by response. [Text generation guide](https://developers.openai.com/api/docs/guides/text?lang=python)
+
 ## Troubleshooting
 
 - Use `uv run python main.py --help` to list exercises without making an API call.
