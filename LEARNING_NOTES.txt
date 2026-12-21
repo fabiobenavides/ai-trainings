@@ -2,6 +2,6 @@ Choosing a lab
 
 - Choose LLM for two bilingual guides with diagrams. Follow a support question through the development cycle, then trace the whole project from ideation to production and use live signals to decide what to change.
 - Choose HugginFace to work locally with model inputs, datasets and predictions. Start with lab02 if you want to inspect an annotated example before running a detector in lab09.
-- Choose prompts-engineer to study how wording, examples and conversation history change a hosted model's reply. The exercises require access to their respective providers.
+- Choose prompts-engineer to study how wording, examples and conversation history change a hosted model's reply. Lab 03 also covers the OpenAI Responses API through text, linked turns and structured JSON. The exercises require access to their respective providers.
 - Choose training_mcps to expose Python functions to another process. Labs 01 and 02 provide a direct client you can use before introducing an agent.
 - For a comparison, keep one input fixed and decide what counts as success in advance. A correct label, an answer supported by a passage and a successful tool call measure different things.

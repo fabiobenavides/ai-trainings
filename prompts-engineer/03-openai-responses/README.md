@@ -1,0 +1,53 @@
+# 03 OpenAI Responses API
+
+Use the official Python SDK to call `POST /v1/responses`. Each command runs a working example and gives you one change to try in `main.py`.
+
+## Setup
+
+Use Python 3.11 or later, [uv](https://docs.astral.sh/uv/), and an [OpenAI API key](https://platform.openai.com/api-keys) for a project with API access. Requests use the project's API quota and may incur charges.
+
+From the repository root, run the following commands in PowerShell.
+
+```powershell
+cd prompts-engineer/03-openai-responses
+uv sync
+$env:OPENAI_API_KEY = "your-api-key"
+# Optional model override
+# $env:LAB_MODEL = "gpt-6.1-terra"
+```
+
+In Bash or Zsh, set the key with `export OPENAI_API_KEY="your-api-key"`. Keep the key out of source files and version control. The default model is GPT-6.1 Terra. For the structured exercise, choose an available model that supports Structured Outputs. [Model capabilities](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
+
+## Exercise 1 · Generate text
+
+```powershell
+uv run python main.py text --prompt "Explain HTTP 404 in one sentence."
+```
+
+Find `model`, `instructions`, and `input` in the request. Check that `output_text` explains that the requested resource could not be found. The script also prints the response ID and token counts when usage is available. Keep the prompt and model fixed, then change `instructions` to ask for an analogy. Compare the wording and output token count.
+
+## Exercise 2 · Continue a conversation
+
+```powershell
+uv run python main.py conversation
+```
+
+The first turn introduces the fictional bookstore Paper Lantern. The follow-up sends a new question and the first response's ID as `previous_response_id`. Check whether the reply recalls the name. Remove that parameter and rerun the exercise to see what happens when the follow-up has no earlier context.
+
+This exercise stores the first response so OpenAI can resolve its ID. Use fictional data. Earlier input in the chain still contributes to billed input tokens, and top-level `instructions` apply only to the request that supplies them. [Conversation state guide](https://developers.openai.com/api/docs/guides/conversation-state)
+
+## Exercise 3 · Extract structured data
+
+```powershell
+uv run python main.py structured
+```
+
+Read the strict JSON Schema in `text.format`. Check that the output parses as an object with a `category` of `billing` and a `summary` mentioning the duplicate charge and refund request. Change `SUPPORT_TICKET` to describe an error when uploading a file and check whether the category changes to `technical`. Review the summary against the original input. The schema constrains the fields and category values, while the model determines the classification and wording. [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs)
+
+## Troubleshooting
+
+- Use `uv run python main.py --help` to list exercises without making an API call.
+- For HTTP 401, check the API key. For HTTP 429, use the error code to distinguish rate limits from insufficient quota.
+- If the selected model is unavailable to your project, set `LAB_MODEL` to a compatible model your project can access.
+
+See the [Responses API reference](https://developers.openai.com/api/reference/resources/responses/methods/create) for request fields and response types.

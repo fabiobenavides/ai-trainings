@@ -1,0 +1,123 @@
+"""Run an exercise against the OpenAI Responses API."""
+
+import argparse
+import json
+import os
+
+from openai import APIConnectionError, APIStatusError, OpenAI
+from openai.types.responses import Response
+
+DEFAULT_MODEL = "gpt-6.1-terra"
+DEFAULT_PROMPT = "Explain an API endpoint in one sentence."
+SUPPORT_TICKET = "I paid for my subscription twice this morning. Please refund one charge."
+
+
+def read_text(response: Response) -> str:
+    if response.status != "completed":
+        details = response.incomplete_details
+        reason = f" ({details.reason})" if details else ""
+        raise SystemExit(f"Response status was {response.status}{reason}.")
+    if not response.output_text:
+        for item in response.output:
+            if item.type == "message":
+                for content in item.content:
+                    if content.type == "refusal":
+                        raise SystemExit(f"The model refused the request. {content.refusal}")
+        raise SystemExit("The response did not include text.")
+    return response.output_text
+
+
+def generate_text(client: OpenAI, model: str, prompt: str) -> None:
+    response = client.responses.create(
+        model=model,
+        instructions="Use plain English for a beginner.",
+        input=prompt,
+        store=False,
+    )
+    print(read_text(response))
+    print(f"Response ID: {response.id}")
+    if response.usage:
+        print(f"Input tokens: {response.usage.input_tokens}")
+        print(f"Output tokens: {response.usage.output_tokens}")
+
+
+def continue_conversation(client: OpenAI, model: str) -> None:
+    first = client.responses.create(
+        model=model,
+        input="My fictional bookstore is called Paper Lantern. Acknowledge its name.",
+        store=True,
+    )
+    print(f"First reply ({first.id}): {read_text(first)}")
+
+    second = client.responses.create(
+        model=model,
+        previous_response_id=first.id,
+        input="What is the name of my fictional bookstore? Reply with only its name.",
+        store=False,
+    )
+    print(f"Follow-up ({second.id}): {read_text(second)}")
+
+
+def extract_ticket(client: OpenAI, model: str) -> None:
+    response = client.responses.create(
+        model=model,
+        instructions="Classify the support ticket and summarize the requested action in English.",
+        input=SUPPORT_TICKET,
+        store=False,
+        text={
+            "format": {
+                "type": "json_schema",
+                "name": "support_ticket",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "category": {
+                            "type": "string",
+                            "enum": ["billing", "technical", "other"],
+                        },
+                        "summary": {"type": "string"},
+                    },
+                    "required": ["category", "summary"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+    )
+    ticket = json.loads(read_text(response))
+    print(json.dumps(ticket, indent=2))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    exercises = parser.add_subparsers(dest="exercise", required=True)
+    text_exercise = exercises.add_parser("text", help="Generate text and inspect usage.")
+    text_exercise.add_argument("--prompt", default=DEFAULT_PROMPT, help="Input to send.")
+    exercises.add_parser("conversation", help="Link two turns using a response ID.")
+    exercises.add_parser("structured", help="Extract a support ticket as JSON.")
+    args = parser.parse_args()
+
+    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("Set OPENAI_API_KEY in your environment before running an exercise.")
+    model = os.getenv("LAB_MODEL", "").strip() or DEFAULT_MODEL
+
+    try:
+        with OpenAI(api_key=api_key) as client:
+            if args.exercise == "text":
+                generate_text(client, model, args.prompt)
+            elif args.exercise == "conversation":
+                continue_conversation(client, model)
+            else:
+                extract_ticket(client, model)
+    except APIStatusError as error:
+        raise SystemExit(
+            f"OpenAI returned HTTP {error.status_code} "
+            f"({error.code or 'unknown error code'}). Request ID: {error.request_id}"
+        ) from None
+    except APIConnectionError:
+        raise SystemExit("Could not reach OpenAI. Check your connection and try again.") from None
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,7 @@
+OpenAI Responses API
+
+- Run text to send a single prompt. Read output_text for display and use the token counts to compare replies after changing instructions.
+- Run conversation to continue a turn with previous_response_id. Remove the ID and compare whether the follow-up recalls Paper Lantern. The first response is stored and earlier input can still contribute to token usage.
+- Run structured to turn a support message into a category and summary. The schema makes completed JSON output easier to consume, while the classification and summary still need to be checked against the original message.
+- Before running, check that your OpenAI project has API quota and access to the selected model. The structured exercise requires Structured Outputs support. Use fictional data for the stored turn.
+- Compare the text exercise with 01-intro using the same model and prompt. Trace how each endpoint takes input and how each SDK response exposes the generated text.
