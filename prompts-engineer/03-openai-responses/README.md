@@ -2,6 +2,8 @@
 
 Use the official Python SDK to call `POST /v1/responses`. Each command runs a working example and gives you one change to try in `main.py`.
 
+The [request parameters guide](REQUEST_PARAMETERS.md) describes what you can pass to `responses.create` and includes a Python example for comparing reasoning effort and token usage.
+
 ## Setup
 
 Use Python 3.11 or later, [uv](https://docs.astral.sh/uv/), and an [OpenAI API key](https://platform.openai.com/api-keys) for a project with API access. Requests use the project's API quota and may incur charges.

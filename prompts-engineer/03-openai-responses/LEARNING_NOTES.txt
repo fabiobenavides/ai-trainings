@@ -4,5 +4,6 @@ OpenAI Responses API
 - Run conversation to continue a turn with previous_response_id. Remove the ID and compare whether the follow-up recalls Paper Lantern. The first response is stored and earlier input can still contribute to token usage.
 - Run structured to turn a support message into a category and summary. The schema makes completed JSON output easier to consume, while the classification and summary still need to be checked against the original message.
 - Run inspect to read the output token count and response ID, then print every output item as JSON. Compare it with text to see which nested fields you can inspect before the SDK combines the text. Check each item's type before reading message-specific fields.
+- Use REQUEST_PARAMETERS.md to choose request options and check model support. Try low and medium reasoning effort with the same arithmetic prompt and compare output tokens, reasoning tokens, and completion status.
 - Before running, check that your OpenAI project has API quota and access to the selected model. The structured exercise requires Structured Outputs support. Use fictional data for the stored turn.
 - Compare the text exercise with 01-intro using the same model and prompt. Trace how each endpoint takes input and how each SDK response exposes the generated text.
