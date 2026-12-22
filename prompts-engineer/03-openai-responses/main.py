@@ -8,6 +8,7 @@ from openai import APIConnectionError, APIStatusError, OpenAI
 from openai.types.responses import Response
 
 DEFAULT_MODEL = "gpt-6.1-terra"
+CHAT_MODEL = "gpt-6-luna"
 DEFAULT_PROMPT = "Explain an API endpoint in one sentence."
 SUPPORT_TICKET = "I paid for my subscription twice this morning. Please refund one charge."
 
@@ -60,6 +61,35 @@ def continue_conversation(client: OpenAI, model: str) -> None:
         store=False,
     )
     print(f"Follow-up ({second.id}): {read_text(second)}")
+
+
+def chat(client: OpenAI, model: str) -> None:
+    instructions = (
+        "You are a helpful conversation partner. Reply in plain English in one or two sentences."
+    )
+    latest_response_id = None
+
+    print("Type exit to end the conversation.")
+    while True:
+        try:
+            user_input = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if user_input.lower() == "exit":
+            break
+        if not user_input:
+            continue
+
+        response = client.responses.create(
+            model=model,
+            instructions=instructions,
+            input=user_input,
+            previous_response_id=latest_response_id,
+            store=True,
+        )
+        print(f"Assistant: {read_text(response)}")
+        latest_response_id = response.id
 
 
 def extract_ticket(client: OpenAI, model: str) -> None:
@@ -115,12 +145,14 @@ def main() -> None:
     exercises.add_parser("structured", help="Extract a support ticket as JSON.")
     inspect_exercise = exercises.add_parser("inspect", help="Inspect each response output item.")
     inspect_exercise.add_argument("--prompt", default=DEFAULT_PROMPT, help="Input to send.")
+    exercises.add_parser("chat", help="Run an interactive conversation in the terminal.")
     args = parser.parse_args()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
     if not api_key:
         raise SystemExit("Set OPENAI_API_KEY in your environment before running an exercise.")
-    model = os.getenv("LAB_MODEL", "").strip() or DEFAULT_MODEL
+    default_model = CHAT_MODEL if args.exercise == "chat" else DEFAULT_MODEL
+    model = os.getenv("LAB_MODEL", "").strip() or default_model
 
     try:
         with OpenAI(api_key=api_key) as client:
@@ -130,6 +162,8 @@ def main() -> None:
                 continue_conversation(client, model)
             elif args.exercise == "inspect":
                 inspect_response(client, model, args.prompt)
+            elif args.exercise == "chat":
+                chat(client, model)
             else:
                 extract_ticket(client, model)
     except APIStatusError as error:

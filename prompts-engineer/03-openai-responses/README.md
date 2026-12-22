@@ -18,7 +18,7 @@ $env:OPENAI_API_KEY = "your-api-key"
 # $env:LAB_MODEL = "gpt-6.1-terra"
 ```
 
-In Bash or Zsh, set the key with `export OPENAI_API_KEY="your-api-key"`. Keep the key out of source files and version control. The default model is GPT-6.1 Terra. For the structured exercise, choose an available model that supports Structured Outputs. [Model capabilities](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
+In Bash or Zsh, set the key with `export OPENAI_API_KEY="your-api-key"`. Keep the key out of source files and version control. Exercises 1–4 default to GPT-6.1 Terra, and exercise 5 defaults to GPT-6 Luna. For the structured exercise, choose an available model that supports Structured Outputs. [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra), [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
 
 ## Exercise 1 · Generate text
 
@@ -57,6 +57,24 @@ uv run python main.py inspect --prompt "Explain HTTP 404 in one sentence."
 3. Iterate over `response.output` in order. The script prints each item's index and type, then serializes it as indented JSON with `item.to_json(indent=2)`. In a `message` item, find the `content` array and its `output_text` entry.
 
 Run the `text` exercise with the same prompt and compare how it presents the reply. `response.output_text` combines text from the response, while `response.output` exposes the individual items and their nested fields. Item types and order can vary by response. [Text generation guide](https://developers.openai.com/api/docs/guides/text?lang=python)
+
+## Exercise 5 · Run an interactive conversation
+
+```powershell
+uv run python main.py chat
+```
+
+Start with these three turns at the `You:` prompt.
+
+1. `My fictional exhibit is called Tiny Oceans.`
+2. `It opens on Saturday. Suggest a subtitle.`
+3. `What is the name of my exhibit, and when does it open?`
+
+Check that the third reply mentions **Tiny Oceans** and **Saturday**. Type `exit` to end the session.
+
+Trace how `latest_response_id` starts as `None` and is updated after each reply. Each request sends the new message and the previous response ID. The loop resends `instructions` because top-level instructions apply to one request at a time. Restart the command and ask the third question first to see whether a new session has the earlier context.
+
+The exercise stores every response so the next turn can reference it. Use fictional data and keep in mind that earlier turns can still contribute to billed input tokens. [Conversation state guide](https://developers.openai.com/api/docs/guides/conversation-state)
 
 ## Troubleshooting
 
