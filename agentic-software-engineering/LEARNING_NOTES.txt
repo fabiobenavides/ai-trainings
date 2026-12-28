@@ -1,0 +1,8 @@
+Agentic software engineering
+
+- Read the Grok Android case study to understand ownership, executable constraints, independent review, small PRs, realistic validation and human oversight.
+- Use the new-project and PR checklist to choose controls proportionate to risk. Automation can reduce repeated review work, but a passing check does not replace missing user-flow or device evidence.
+- Prefer lightweight modules and explicit contracts for small applications; add stronger boundary checks for systems handling payments or private data.
+- Compare delivery workflows using time to validated change, defects and rework, not raw PR count.
+- Exercise: select one module, identify one repeated review finding, encode it as a test or lint rule where practical and compare the result before and after. No model API or credentials are needed for the reading or checklist.
+- The article's throughput figures are self-reported; evaluate practices in your own project rather than treating the figures as a target.

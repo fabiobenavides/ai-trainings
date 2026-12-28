@@ -1,0 +1,5 @@
+Reusable checklists
+
+- Practice converting lessons into concrete project, PR and release checks. Select checks according to project risk and document why a check is not applicable.
+- Distinguish automated green checks from user-flow evidence; record what was not tested. A checklist supports review but does not guarantee correctness.
+- Exercise: apply the checklist to a small PR and capture the requirement, final commit, test evidence, review findings and any remaining risk.

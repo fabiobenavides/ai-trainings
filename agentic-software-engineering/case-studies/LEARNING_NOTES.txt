@@ -1,0 +1,4 @@
+Case studies
+
+- Grok Android reports an agent-assisted software workflow at scale. Identify which practices are portable to a smaller repository, and separate the authors' self-reported results from your own measurements.
+- Compare a focused PR using executable rules and independent review with the existing workflow; record defects, rework and elapsed time to validated delivery.
