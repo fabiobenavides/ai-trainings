@@ -3,3 +3,4 @@ OpenAI Web Search
 - Use GPT-6 Luna with the hosted web_search tool to answer a question that depends on current information. The Berlin temperature can change between runs.
 - Trace how tools enables search and tool_choice requires a call. Compare with the text exercise in 03-openai-responses, which sends a prompt and prints output_text without configuring a tool.
 - Check that your API project can use the model. Compare the reported city, units, and observation time with the cited source before using the reading. A recent search can still retrieve an older observation.
+- Run the sources exercise to ask for a Netflix stock quote and inspect the source lists before reading the assistant's reply. Check the output item's type and the action type before reading sources. Compare the consulted URLs with the citations and verify the quote's timestamp.
