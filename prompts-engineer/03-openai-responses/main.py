@@ -148,6 +148,28 @@ def filter_output(client: OpenAI, model: str, prompt: str) -> None:
                     print(content.text)
 
 
+def show_reasoning_summary(client: OpenAI, model: str, prompt: str) -> None:
+    response = client.responses.create(
+        model=model,
+        instructions="Use plain English for a beginner.",
+        input=prompt,
+        reasoning={"effort": "low", "summary": "auto"},
+        store=False,
+    )
+
+    for item in response.output:
+        if item.type == "reasoning":
+            summary = "\n".join(part.text for part in item.summary if part.text)
+            if summary:
+                print(f"Reasoning summary:\n{summary}")
+        elif item.type == "message":
+            text = "\n".join(
+                part.text for part in item.content if part.type == "output_text"
+            )
+            if text:
+                print(f"Assistant:\n{text}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     exercises = parser.add_subparsers(dest="exercise", required=True)
@@ -162,6 +184,10 @@ def main() -> None:
         "filter-output", help="Detect reasoning items and print message text."
     )
     filter_exercise.add_argument("--prompt", default=DEFAULT_PROMPT, help="Input to send.")
+    summary_exercise = exercises.add_parser(
+        "reasoning-summary", help="Print reasoning summaries and assistant messages."
+    )
+    summary_exercise.add_argument("--prompt", default=DEFAULT_PROMPT, help="Input to send.")
     args = parser.parse_args()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -182,6 +208,8 @@ def main() -> None:
                 chat(client, model)
             elif args.exercise == "filter-output":
                 filter_output(client, model, args.prompt)
+            elif args.exercise == "reasoning-summary":
+                show_reasoning_summary(client, model, args.prompt)
             else:
                 extract_ticket(client, model)
     except APIStatusError as error:

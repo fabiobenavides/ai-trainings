@@ -88,6 +88,18 @@ uv run python main.py filter-output --prompt "A book costs 24 dollars after a 20
 
 Check that the answer gives 30 dollars. The marker appears once per reasoning item, so it can be absent. If you override `LAB_MODEL`, check that the selected model supports reasoning. Run `inspect` with the same prompt to see the full item structure and locate the fields this exercise reads. [Reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)
 
+## Exercise 7 · Display reasoning summaries and assistant messages
+
+```powershell
+uv run python main.py reasoning-summary --prompt "A book costs 24 dollars after a 20 percent discount. What was the original price? Answer in one sentence."
+```
+
+1. Request a reasoning summary with `reasoning={"effort": "low", "summary": "auto"}` and loop over `response.output` in the order the API returned it.
+2. For a `reasoning` item, join the text of its summary parts and print it under `Reasoning summary:` when text is available.
+3. For a `message` item, join the text of its `output_text` parts and print it under `Assistant:`.
+
+Run `filter-output` with the same prompt and compare what each command prints for reasoning items. Check that the assistant message gives 30 dollars. If you set `LAB_MODEL`, choose a model that supports reasoning summaries and low reasoning effort. The assistant message can still appear when the API returns no summary text. [Reasoning summaries guide](https://developers.openai.com/api/docs/guides/reasoning#reasoning-summaries)
+
 ## Troubleshooting
 
 - Use `uv run python main.py --help` to list exercises without making an API call.

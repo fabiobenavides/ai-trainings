@@ -4,6 +4,7 @@ Designing prompts and conversations
 - 02-langchain-xai keeps the provider fixed across many exercises. Its three review classifiers make a controlled comparison of how examples influence the answer.
 - 03-openai-responses uses the OpenAI SDK to inspect token usage and individual output items, link turns by response ID in fixed and interactive examples, and classify a support ticket with a strict JSON Schema. Compare its text exercise with the Chat Completions call in 01-intro.
 - In 03-openai-responses, use filter-output when you need to detect reasoning items while displaying message text. Compare it with inspect to see which fields are used and what the full response items contain.
+- Use reasoning-summary in 03-openai-responses to request and display a reasoning summary when available. Compare it with filter-output using the same prompt.
 - The request parameters guide in 03-openai-responses covers model settings, output budgets, conversation state, streaming, and tools. Use the reasoning example to see how changing effort can affect the reported token counts.
 - ChatBotPlaningATripToParis sends earlier replies back to Groq. Choose it to trace how a conversation grows across requests.
 - Use the key for the provider each script calls. When studying prompt changes, keep the model and input fixed so a provider change cannot explain the result.
