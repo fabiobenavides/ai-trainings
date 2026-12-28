@@ -18,7 +18,7 @@ $env:OPENAI_API_KEY = "your-api-key"
 # $env:LAB_MODEL = "gpt-6.1-terra"
 ```
 
-In Bash or Zsh, set the key with `export OPENAI_API_KEY="your-api-key"`. Keep the key out of source files and version control. Exercises 1–4 default to GPT-6.1 Terra, and exercise 5 defaults to GPT-6 Luna. For the structured exercise, choose an available model that supports Structured Outputs. [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra), [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
+In Bash or Zsh, set the key with `export OPENAI_API_KEY="your-api-key"`. Keep the key out of source files and version control. Exercise 5 defaults to GPT-6 Luna. All other exercises default to GPT-6.1 Terra. For the structured exercise, choose an available model that supports Structured Outputs. [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra), [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
 
 ## Exercise 1 · Generate text
 
@@ -75,6 +75,18 @@ Check that the third reply mentions **Tiny Oceans** and **Saturday**. Type `exit
 Trace how `latest_response_id` starts as `None` and is updated after each reply. Each request sends the new message and the previous response ID. The loop resends `instructions` because top-level instructions apply to one request at a time. Restart the command and ask the third question first to see whether a new session has the earlier context.
 
 The exercise stores every response so the next turn can reference it. Use fictional data and keep in mind that earlier turns can still contribute to billed input tokens. [Conversation state guide](https://developers.openai.com/api/docs/guides/conversation-state)
+
+## Exercise 6 · Detect reasoning items and extract message text
+
+```powershell
+uv run python main.py filter-output --prompt "A book costs 24 dollars after a 20 percent discount. What was the original price? Answer in one sentence."
+```
+
+1. Loop over each item in `response.output` in the order the API returned it.
+2. When `item.type` is `reasoning`, print `Found reasoning item`.
+3. When `item.type` is `message`, loop over `item.content` and print `content.text` for each part whose type is `output_text`.
+
+Check that the answer gives 30 dollars. The marker appears once per reasoning item, so it can be absent. If you override `LAB_MODEL`, check that the selected model supports reasoning. Run `inspect` with the same prompt to see the full item structure and locate the fields this exercise reads. [Reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)
 
 ## Troubleshooting
 

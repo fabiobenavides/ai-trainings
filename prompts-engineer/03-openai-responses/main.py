@@ -136,6 +136,18 @@ def inspect_response(client: OpenAI, model: str, prompt: str) -> None:
         print(item.to_json(indent=2))
 
 
+def filter_output(client: OpenAI, model: str, prompt: str) -> None:
+    response = request_text(client, model, prompt)
+
+    for item in response.output:
+        if item.type == "reasoning":
+            print("Found reasoning item")
+        elif item.type == "message":
+            for content in item.content:
+                if content.type == "output_text":
+                    print(content.text)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     exercises = parser.add_subparsers(dest="exercise", required=True)
@@ -146,6 +158,10 @@ def main() -> None:
     inspect_exercise = exercises.add_parser("inspect", help="Inspect each response output item.")
     inspect_exercise.add_argument("--prompt", default=DEFAULT_PROMPT, help="Input to send.")
     exercises.add_parser("chat", help="Run an interactive conversation in the terminal.")
+    filter_exercise = exercises.add_parser(
+        "filter-output", help="Detect reasoning items and print message text."
+    )
+    filter_exercise.add_argument("--prompt", default=DEFAULT_PROMPT, help="Input to send.")
     args = parser.parse_args()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -164,6 +180,8 @@ def main() -> None:
                 inspect_response(client, model, args.prompt)
             elif args.exercise == "chat":
                 chat(client, model)
+            elif args.exercise == "filter-output":
+                filter_output(client, model, args.prompt)
             else:
                 extract_ticket(client, model)
     except APIStatusError as error:
