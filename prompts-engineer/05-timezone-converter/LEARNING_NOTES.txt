@@ -1,0 +1,6 @@
+Define a Time Zone Conversion Function
+
+- Trace convert_timezone to see how a local meeting time and two IANA time zone names become a result a scheduling assistant can display. Passing the dictionary through requests.post(json=...) handles JSON serialization.
+- Compare this exercise with 04-openai-web-search. Here the Python function calls the service directly, so you can verify the exact request and format the response yourself.
+- In the supplied example, 14:30 in New York is 19:30 in London. Try a different date and check the local offset in both zones, since daylight saving time can change the difference.
+- The offline tests check the POST body, output, and HTTP error handling with simulated responses. A live run also depends on network access and the service. Check the zone names and confirm how the service handles ambiguous times before using it for meetings near a daylight saving transition.

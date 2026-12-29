@@ -1,0 +1,6 @@
+[project]
+name = "prompts-engineer-05-timezone-converter"
+version = "0.1.0"
+description = "Practice building a time zone conversion function for a scheduling assistant"
+requires-python = ">=3.11"
+dependencies = ["requests"]
